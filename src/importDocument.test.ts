@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchRemoteDocument, getImportUrlFromSearch } from './importDocument';
+import { fetchRemoteDocument, getImportUrlFromSearch, MAX_IMPORT_BYTES } from './importDocument';
 
 describe('remote document import', () => {
   it('reads an encoded URL from the query string', () => {
@@ -40,5 +40,36 @@ describe('remote document import', () => {
 
     await expect(fetchRemoteDocument('https://example.com/server.yaml', fetcher))
       .rejects.toThrow('exceeds the 1 MiB import limit');
+  });
+
+  it('cancels a response stream that exceeds the limit without a content length', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(MAX_IMPORT_BYTES));
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel,
+    });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 200 }));
+
+    await expect(fetchRemoteDocument('https://example.com/server.yaml', fetcher))
+      .rejects.toThrow('exceeds the 1 MiB import limit');
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('decodes streamed text across chunk boundaries', async () => {
+    const text = 'mcpdesc: 0.9.0 – ✓';
+    const encoded = new TextEncoder().encode(text);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoded.slice(0, 16));
+        controller.enqueue(encoded.slice(16));
+        controller.close();
+      },
+    }), { status: 200 }));
+
+    await expect(fetchRemoteDocument('https://example.com/server.yaml', fetcher))
+      .resolves.toBe(text);
   });
 });

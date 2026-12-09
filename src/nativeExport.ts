@@ -51,5 +51,5 @@ export function downloadFile(content: string, filename: string, mime = 'applicat
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
