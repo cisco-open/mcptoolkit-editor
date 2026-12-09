@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as core from '@mcpdesc/core';
-import { nativeExportFilename, projectNativeExport } from './nativeExport';
+import { downloadFile, nativeExportFilename, projectNativeExport } from './nativeExport';
 import type { McpDescDocument } from './core/types';
 
 vi.mock('@mcpdesc/core', { spy: true });
@@ -13,6 +13,28 @@ const doc: McpDescDocument = {
 };
 
 describe('native exports', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the download URL available until the browser has started the download', () => {
+    vi.useFakeTimers();
+    const revoked: string[] = [];
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL() { return 'blob:export-test'; }
+      static revokeObjectURL(url: string) { revoked.push(url); }
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    downloadFile('{}', 'document.json');
+
+    expect(revoked).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    expect(revoked).toEqual(['blob:export-test']);
+  });
+
   it('distinguishes collection and individual filenames', () => {
     expect(nativeExportFilename(doc.info.name, { kind: 'tool' }, '2025-11-25'))
       .toBe('chess-coach.mcp.tools.2025-11-25.json');

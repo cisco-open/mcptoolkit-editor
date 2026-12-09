@@ -1,4 +1,30 @@
 export const MAX_IMPORT_BYTES = 1024 * 1024;
+const IMPORT_SIZE_ERROR = 'The document exceeds the 1 MiB import limit.';
+
+async function readResponseText(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return '';
+  }
+
+  const decoder = new TextDecoder();
+  let bytesRead = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytesRead += value.byteLength;
+      if (bytesRead > MAX_IMPORT_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error(IMPORT_SIZE_ERROR);
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export function getImportUrlFromSearch(search: string): string {
   return new URLSearchParams(search).get('url')?.trim() ?? '';
@@ -36,12 +62,8 @@ export async function fetchRemoteDocument(
 
   const contentLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(contentLength) && contentLength > MAX_IMPORT_BYTES) {
-    throw new Error('The document exceeds the 1 MiB import limit.');
+    throw new Error(IMPORT_SIZE_ERROR);
   }
 
-  const text = await response.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_IMPORT_BYTES) {
-    throw new Error('The document exceeds the 1 MiB import limit.');
-  }
-  return text;
+  return readResponseText(response);
 }
