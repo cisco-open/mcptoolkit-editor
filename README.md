@@ -9,9 +9,10 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 
 ## Version Support
 
-> **Current: `main` / MCP Description 0.9.0**
+> **Current: MCP Description 0.9.0 and experimental 0.9.1 draft**
 >
-> The editor and viewer edit, validate, and render only `mcpdesc: 0.9.0`.
+> The editor and viewer edit, validate, and render stable `mcpdesc: 0.9.0`
+> and `mcpdesc: 0.9.1` using the `0.9.1-draft.1` selector.
 > Loading, pasting, or importing a 0.8 document opens a review that migrates it
 > to 0.9.0 after confirmation.
 >
@@ -21,7 +22,7 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 > [`v1/main` branch](https://github.com/cisco-open/mcptoolkit-editor/tree/v1/main).
 
 - **Monaco Editor** — JSON Schema-driven autocomplete, inline squiggles, folding, and syntax highlighting for JSON and YAML
-- **Real-time validation** — CSP-safe structural and semantic validation using the stable `0.9.0` selector, with rule-linked diagnostics, per-rule results, and plain-language messages built from structured diagnostic details
+- **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or experimental `0.9.1-draft.1`, with per-rule results and plain-language diagnostics
 - **Reviewed 0.8 migration** — 0.8 documents open a migration review with source problems, explicit blocker fixes, and a JSON Patch report; the final schema identity is always emitted
 - **Native MCP projection** — inspect and export tools, resources, resource templates, or prompts for one protocol revision
 - **Cards preview** — collapsible server, transport, security, capability, and named example views, including protocol-scoped Effective Protocol Views
@@ -40,6 +41,22 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 
 Use the latest patch of Node.js 22 (22.22.2 or newer) or 24 (24.15.0 or newer)
 to build and test from source. The built editor and viewer run in the browser.
+
+This experimental branch uses local package tarballs. Build them from the
+sibling tooling checkout before installing, and repeat these commands after
+changing either library. A new temporary directory ensures npm installs the
+new tarballs even when their package versions have not changed:
+
+```bash
+npm --prefix /Users/admin/repos/github.com/mcpdesc/core run build --workspace @mcpdesc/core
+npm --prefix /Users/admin/repos/github.com/mcpdesc/core run build:standalone --workspace @mcpdesc/validator
+MCPDESC_PACKAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp/}mcpdesc.XXXXXX")"
+npm --prefix /Users/admin/repos/github.com/mcpdesc/core pack --workspace @mcpdesc/core --workspace @mcpdesc/validator --pack-destination "$MCPDESC_PACKAGE_DIR"
+npm install --save-exact "$MCPDESC_PACKAGE_DIR/mcpdesc-core-0.14.0-rc.1.tgz" "$MCPDESC_PACKAGE_DIR/mcpdesc-validator-0.15.0-rc.1.tgz"
+```
+
+Replace the local tarball dependencies with published versions before sharing
+or releasing this branch.
 
 ```bash
 git clone https://github.com/cisco-open/mcptoolkit-editor.git
@@ -136,6 +153,13 @@ Diagnostics follow the common fields in the
 rule identity, severity, and path, plus optional messages, producer codes, and
 protocol versions. The editor normalizes paths into clickable JSON pointers;
 parser diagnostics need not identify a rule.
+The editor defaults `mcpdesc: 0.9.1` to the experimental `0.9.1-draft.1`
+selector; the library itself has no default for that format. Draft root primitive
+lists distinguish omission from an explicit empty array. Draft rule titles and
+links are omitted until the matching catalog is published. When changing a
+document's format, remove or update any conflicting `$schema` identity.
+No automatic 0.9.0-to-0.9.1 migration is performed.
+
 The installed validator selects stable `0.9.0` by default. A recognized `$schema`
 for a supported 0.9.0 selector selects that snapshot; a recognized but
 unavailable 0.9.0 selector falls back to stable. Unknown, contradictory, or

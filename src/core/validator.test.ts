@@ -149,6 +149,35 @@ describe('0.9.0 validation', () => {
   });
 });
 
+describe('0.9.1 draft validation', () => {
+  it('pins the draft for schema-less documents and permits empty primitive lists', () => {
+    const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', tools: [], resources: [], prompts: [] });
+    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-draft.1' });
+  });
+
+  it('accepts empty selected primitive attributes without changing stable rules', () => {
+    const primitive = { name: 'empty', inputSchema: { type: 'object' }, icons: [], tags: [], elicitations: [], examples: {}, interactionExamples: {} };
+    const draft = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', tools: [primitive] });
+    const stable = new McpDescValidator().validateDocument({ ...document, tools: [primitive] });
+    expect(draft.valid, JSON.stringify(draft.errors)).toBe(true);
+    expect(stable.valid).toBe(false);
+  });
+
+  it('accepts a pinned draft schema and empty prompt attributes but not empty info icons', () => {
+    const draft = {
+      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json',
+      prompts: [{ name: 'empty', arguments: [], completionExamples: {} }],
+    };
+    expect(new McpDescValidator().validateDocument(draft).valid).toBe(true);
+    expect(new McpDescValidator().validateDocument({ ...draft, info: { ...draft.info, icons: [] } }).valid).toBe(false);
+  });
+
+  it('rejects a conflicting schema instead of ignoring it when pinning the draft', () => {
+    const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', $schema: MCPDESC_SCHEMA_URI });
+    expect(result.errors).toContainEqual(expect.objectContaining({ path: '/$schema', keyword: 'contradictory-format-version' }));
+  });
+});
+
 describe('unsupported format versions', () => {
   it('reports a 0.8.0 document once at /mcpdesc instead of validating it', () => {
     const result = new McpDescValidator().validateDocument(parse(legacyV08Example));

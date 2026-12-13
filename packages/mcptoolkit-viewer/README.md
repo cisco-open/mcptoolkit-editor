@@ -4,7 +4,8 @@ Interactive card view for [MCP Description](https://github.com/anthropics/model-
 
 ![alt text](screenshot.png)
 
-Renders and validates stable `mcpdesc: 0.9.0` documents. Other
+Renders and validates stable `mcpdesc: 0.9.0` and experimental
+`mcpdesc: 0.9.1` documents using `0.9.1-draft.1`. Other
 versions show an unsupported-version message; migrate 0.8 documents with the
 editor, or use viewer 2.2.0 to render them.
 

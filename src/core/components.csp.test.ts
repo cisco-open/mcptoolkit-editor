@@ -56,6 +56,10 @@ describe('strict CSP', () => {
         keyOrder: 'document',
       });
       expect(native.ok).toBe(true);
+      const draft = { mcpdesc: '0.9.1', info: { name: 'draft', version: '1' }, protocolVersions: ['2025-11-25'], tools: [] };
+      expect(new McpDescValidator().validateDocument(draft).valid).toBe(true);
+      const draftNative = projectMcpNativeValue(draft, { selector: '0.9.1-draft.1', protocolVersion: '2025-11-25', kind: 'tool' });
+      expect(draftNative.ok && draftNative.value).toEqual([]);
     } finally {
       globalThis.Function = realFunction;
       globalThis.eval = realEval;

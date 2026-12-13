@@ -25,6 +25,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## Unreleased
 
+### Added
+
+- Experimental 0.9.1 draft validation and rendering, including explicit empty primitive lists.
+
 ## [3.1.0] — 2026-11-25
 
 ### Added

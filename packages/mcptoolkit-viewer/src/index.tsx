@@ -20,7 +20,7 @@ import type { McpToolkitViewerOptions, McpToolkitViewerInstance } from './types'
 import type { McpDescDocument, ValidationResult } from '@core/types';
 import './styles.css';
 
-// Shared validator instance; validates MCP Description 0.9.0 only.
+// Shared validator instance for stable 0.9.0 and the experimental 0.9.1 draft.
 const validator = new McpDescValidator();
 
 /** Parse a raw string as JSON or YAML, returning the document object */

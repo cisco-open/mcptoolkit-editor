@@ -3,17 +3,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {
+  resolveMcpDescriptionSpecification,
   validateMcpDescription,
   type McpDescriptionDiagnostic,
 } from '@mcpdesc/validator/browser';
-import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION } from '@mcpdesc/core';
+import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION, V0_9_1_DRAFT_1_SPECIFICATION } from '@mcpdesc/core';
 import type { ValidationIssue, ValidationResult } from './types';
 
-/** The only MCP Description format version this editor validates and edits. */
+/** Stable MCP Description format version. */
 export const MCPDESC_FORMAT_VERSION = '0.9.0';
 /** Stable selector the validator applies to `mcpdesc: 0.9.0`. */
 export const MCPDESC_SPECIFICATION = V0_9_SPECIFICATION;
 export const MCPDESC_SCHEMA_URI = V0_9_SCHEMA_URI;
+export const MCPDESC_DRAFT_FORMAT_VERSION = '0.9.1';
+export const MCPDESC_DRAFT_SPECIFICATION = V0_9_1_DRAFT_1_SPECIFICATION;
+
+export function draftSelector(data: unknown): typeof MCPDESC_DRAFT_SPECIFICATION | undefined {
+  return isObject(data) && data.mcpdesc === MCPDESC_DRAFT_FORMAT_VERSION
+    ? MCPDESC_DRAFT_SPECIFICATION : undefined;
+}
 /** Last published editor release that edits and validates MCP Description 0.8. */
 export const LAST_0_8_EDITOR_RELEASE = {
   version: '2.2.2',
@@ -42,16 +50,16 @@ function toIssue(diagnostic: McpDescriptionDiagnostic): ValidationIssue {
   };
 }
 
-/** Message for an `mcpdesc` value this editor does not validate, or null for 0.9.0. */
+/** Message for an `mcpdesc` value this editor does not validate. */
 export function unsupportedFormatMessage(version: unknown): string | null {
-  if (version === MCPDESC_FORMAT_VERSION) return null;
+  if (version === MCPDESC_FORMAT_VERSION || version === MCPDESC_DRAFT_FORMAT_VERSION) return null;
   if (version === '0.8.0') {
     return 'MCP Description 0.8.0 is no longer supported. Migrate the document to 0.9.0.';
   }
   if (typeof version === 'string' && /^0\.[0-7](?:\.|$)/.test(version)) {
     return `MCP Description ${version} is no longer supported. Use mcptoolkit-editor ${LAST_0_8_EDITOR_RELEASE.version} (${LAST_0_8_EDITOR_RELEASE.url}) to migrate it to 0.8.0, then migrate it to 0.9.0 in this editor.`;
   }
-  return `Unsupported mcpdesc value ${JSON.stringify(version)}. This editor supports MCP Description ${MCPDESC_FORMAT_VERSION}.`;
+  return `Unsupported mcpdesc value ${JSON.stringify(version)}. This editor supports MCP Description ${MCPDESC_FORMAT_VERSION} and ${MCPDESC_DRAFT_FORMAT_VERSION} (draft).`;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -68,7 +76,7 @@ export function legacySourceFindings(data: unknown): ValidationIssue[] {
     .map(toIssue);
 }
 
-/** Browser-safe adapter that validates MCP Description 0.9.0 documents only. */
+/** Browser-safe adapter for stable 0.9.0 and the experimental 0.9.1 draft. */
 export class McpDescValidator {
   validateDocument(data: unknown): ValidationResult {
     // The validator also accepts 0.8 documents; never let it select a retired format.
@@ -84,10 +92,17 @@ export class McpDescValidator {
       }
     }
 
+    const selector = draftSelector(data);
+    if (selector && isObject(data) && '$schema' in data) {
+      const resolution = resolveMcpDescriptionSpecification(data, { schemaPolicyIfPresent: true });
+      if (resolution.status === 'unresolved') {
+        return { valid: false, errors: resolution.diagnostics.map(toIssue), warnings: [], selector: null };
+      }
+    }
     const result = validateMcpDescription(data, isObject(data)
-      ? { schemaPolicyIfPresent: true, fallbackIfSelectorIsUnknown: true }
+      ? { schemaPolicyIfPresent: true, fallbackIfSelectorIsUnknown: true, ...(selector ? { selector } : {}) }
       : {});
-    if (result.selector && result.selector.split('-')[0] !== MCPDESC_FORMAT_VERSION) {
+    if (result.selector && ![MCPDESC_FORMAT_VERSION, MCPDESC_DRAFT_FORMAT_VERSION].includes(result.selector.split('-')[0])) {
       const version = result.selector.replace(/-.*$/, '');
       return {
         valid: false,

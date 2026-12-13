@@ -37,6 +37,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## Unreleased
 
+### Added
+
+- Experimental MCP Description 0.9.1 draft validation, preview, and native export using locally built candidate libraries. Explicitly empty primitive lists are distinguished from omitted lists.
+
 ## [3.0.2] — 2026-11-25
 
 ### Changed

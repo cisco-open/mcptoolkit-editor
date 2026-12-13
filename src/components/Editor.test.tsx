@@ -84,4 +84,15 @@ describe('Editor document loading', () => {
       }),
     );
   });
+
+  it('switches completion schemas when the document uses the draft', () => {
+    const view = render(<Editor />);
+    mocks.docContext.state.doc = { mcpdesc: '0.9.1' };
+    view.rerender(<Editor />);
+    expect(mocks.monacoInstance.languages.json.jsonDefaults.setDiagnosticsOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ schemas: [expect.objectContaining({
+        uri: 'https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json', fileMatch: ['*'],
+      })] }),
+    );
+  });
 });
