@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json",
+  "$id": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json",
   "title": "MCP Description (mcpdesc)",
-  "description": "MCP Description 0.9.1.",
+  "description": "MCP Description 0.9.1 Release Candidate 1 (v0.9.1-rc.1; prerelease).",
   "type": "object",
   "required": [
     "mcpdesc",
@@ -1352,7 +1352,6 @@
       "items": {
         "$ref": "#/$defs/icon"
       },
-      "minItems": 1,
       "type": "array"
     },
     "info": {
@@ -2254,7 +2253,6 @@
           "items": {
             "$ref": "#/$defs/samplingRequestTool"
           },
-          "minItems": 1,
           "type": "array"
         }
       },
@@ -2353,7 +2351,6 @@
           "items": {
             "$ref": "#/$defs/samplingModelHint"
           },
-          "minItems": 1,
           "type": "array"
         },
         "intelligencePriority": {

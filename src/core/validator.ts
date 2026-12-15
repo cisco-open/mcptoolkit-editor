@@ -7,7 +7,7 @@ import {
   validateMcpDescription,
   type McpDescriptionDiagnostic,
 } from '@mcpdesc/validator/browser';
-import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION, V0_9_1_DRAFT_1_SPECIFICATION } from '@mcpdesc/core';
+import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION, V0_9_1_RC_1_SPECIFICATION } from '@mcpdesc/core';
 import type { ValidationIssue, ValidationResult } from './types';
 
 /** Stable MCP Description format version. */
@@ -16,7 +16,7 @@ export const MCPDESC_FORMAT_VERSION = '0.9.0';
 export const MCPDESC_SPECIFICATION = V0_9_SPECIFICATION;
 export const MCPDESC_SCHEMA_URI = V0_9_SCHEMA_URI;
 export const MCPDESC_DRAFT_FORMAT_VERSION = '0.9.1';
-export const MCPDESC_DRAFT_SPECIFICATION = V0_9_1_DRAFT_1_SPECIFICATION;
+export const MCPDESC_DRAFT_SPECIFICATION = V0_9_1_RC_1_SPECIFICATION;
 
 export function draftSelector(data: unknown): typeof MCPDESC_DRAFT_SPECIFICATION | undefined {
   return isObject(data) && data.mcpdesc === MCPDESC_DRAFT_FORMAT_VERSION
@@ -76,7 +76,7 @@ export function legacySourceFindings(data: unknown): ValidationIssue[] {
     .map(toIssue);
 }
 
-/** Browser-safe adapter for stable 0.9.0 and the experimental 0.9.1 draft. */
+/** Browser-safe adapter for stable 0.9.0 and the 0.9.1 release candidate. */
 export class McpDescValidator {
   validateDocument(data: unknown): ValidationResult {
     // The validator also accepts 0.8 documents; never let it select a retired format.
@@ -100,7 +100,7 @@ export class McpDescValidator {
       }
     }
     const result = validateMcpDescription(data, isObject(data)
-      ? { schemaPolicyIfPresent: true, fallbackIfSelectorIsUnknown: true, ...(selector ? { selector } : {}) }
+      ? { schemaPolicyIfPresent: true, fallbackIfSelectorIsUnknown: true }
       : {});
     if (result.selector && ![MCPDESC_FORMAT_VERSION, MCPDESC_DRAFT_FORMAT_VERSION].includes(result.selector.split('-')[0])) {
       const version = result.selector.replace(/-.*$/, '');

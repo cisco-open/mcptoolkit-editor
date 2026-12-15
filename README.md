@@ -3,16 +3,17 @@
 A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) documents.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Status: release](https://img.shields.io/badge/status-3.0.2-brightgreen.svg)](CHANGELOG.md)
+[![Status: pre-release](https://img.shields.io/badge/status-3.1.0--rc.1-orange.svg)](CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![mcpdesc: 0.9](https://img.shields.io/badge/mcpdesc-0.9.0-brightgreen.svg)](https://mcpdesc.org)
 
 ## Version Support
 
-> **Current: MCP Description 0.9.0 and experimental 0.9.1 draft**
+> **Current: MCP Description 0.9.0 and 0.9.1 release candidate**
 >
 > The editor and viewer edit, validate, and render stable `mcpdesc: 0.9.0`
-> and `mcpdesc: 0.9.1` using the `0.9.1-draft.1` selector.
+> and `mcpdesc: 0.9.1` using the `0.9.1-rc.1` selector, which is the validator's
+> default for that format version. See the [0.9.1-rc.1 rules and documentation](https://mcpdesc.org/docs/rules/0.9.1-rc.1/).
 > Loading, pasting, or importing a 0.8 document opens a review that migrates it
 > to 0.9.0 after confirmation.
 >
@@ -22,7 +23,7 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 > [`v1/main` branch](https://github.com/cisco-open/mcptoolkit-editor/tree/v1/main).
 
 - **Monaco Editor** — JSON Schema-driven autocomplete, inline squiggles, folding, and syntax highlighting for JSON and YAML
-- **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or experimental `0.9.1-draft.1`, with per-rule results and plain-language diagnostics
+- **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or `0.9.1-rc.1`, with per-rule results and plain-language diagnostics
 - **Reviewed 0.8 migration** — 0.8 documents open a migration review with source problems, explicit blocker fixes, and a JSON Patch report; the final schema identity is always emitted
 - **Native MCP projection** — inspect and export tools, resources, resource templates, or prompts for one protocol revision
 - **Cards preview** — collapsible server, transport, security, capability, and named example views, including protocol-scoped Effective Protocol Views
@@ -153,11 +154,11 @@ Diagnostics follow the common fields in the
 rule identity, severity, and path, plus optional messages, producer codes, and
 protocol versions. The editor normalizes paths into clickable JSON pointers;
 parser diagnostics need not identify a rule.
-The editor defaults `mcpdesc: 0.9.1` to the experimental `0.9.1-draft.1`
-selector; the library itself has no default for that format. Draft root primitive
-lists distinguish omission from an explicit empty array. Draft rule titles and
-links are omitted until the matching catalog is published. When changing a
-document's format, remove or update any conflicting `$schema` identity.
+The editor uses the validator's default `0.9.1-rc.1` selector for
+`mcpdesc: 0.9.1`. Root primitive lists distinguish omission from an explicit
+empty array. Rule links target the published versioned documentation;
+rule titles continue to use the stable 0.9.0 catalog. When changing a document's
+format, remove or update any conflicting `$schema` identity.
 No automatic 0.9.0-to-0.9.1 migration is performed.
 
 The installed validator selects stable `0.9.0` by default. A recognized `$schema`

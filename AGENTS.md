@@ -35,8 +35,8 @@ extend its nearby tests rather than introducing a second implementation.
   local schemas supply completion; its schema validation is disabled to avoid
   contradictory errors. Do not add a competing AJV validator to the UI.
 - The editor and viewer edit, validate, and render `mcpdesc: 0.9.0`, which
-  follows the validator's stable default selector, and experimental `0.9.1`,
-  explicitly pinned to `0.9.1-draft.1`. Every other version
+  follows the validator's stable default selector, and `0.9.1`, which follows
+  the validator's default `0.9.1-rc.1` selector. Every other version
   is reported once at `/mcpdesc` and never passed to the validator, which still
   accepts 0.8. 0.8 documents are offered migration; 0.7 and earlier point to the
   last 2.x editor release. Never silently migrate documents during load or export.
@@ -66,7 +66,7 @@ extend its nearby tests rather than introducing a second implementation.
 | Asset | Purpose and update path |
 | --- | --- |
 | [src/core/mcpdesc-schema.json](src/core/mcpdesc-schema.json) | Stable 0.9.0 schema for Monaco completion and allowed-value hints; not the active validation implementation. Refresh with `npm run sync:schema` from the exact installed validator snapshot; the script checks its hash and schema identity. |
-| [src/core/mcpdesc-draft-schema.json](src/core/mcpdesc-draft-schema.json) | Draft schema for Monaco completion; refresh with `npm run sync:schema -- 0.9.1-draft.1` and retain the provenance checks. |
+| [src/core/mcpdesc-draft-schema.json](src/core/mcpdesc-draft-schema.json) | 0.9.1 schema for Monaco completion; refresh with `npm run sync:schema -- 0.9.1-rc.1` and retain the provenance checks. |
 | [src/core/rule-titles.generated.json](src/core/rule-titles.generated.json) | Refresh with `npm run sync:rule-titles`; the stable 0.9.0 manifest supplies the catalog digest and rule count. Keep catalog-derived titles out of handwritten UI maps. |
 
 The sync commands are explicit maintenance steps, not dev/build hooks. Commit

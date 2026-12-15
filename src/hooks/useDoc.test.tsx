@@ -84,7 +84,7 @@ describe('document startup', () => {
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   });
 
-  it('projects and resolves draft documents while preserving authored list presence', () => {
+  it('projects and resolves 0.9.1 documents while preserving authored list presence', () => {
     const source = JSON.stringify({
       mcpdesc: '0.9.1', info: { name: 'draft', version: '1' }, protocolVersions: ['2025-11-25', '2026-07-28'],
       tools: [{ name: 'search', protocolVersions: ['2025-11-25'], inputSchema: { $componentRef: '#/components/schemas/Input' }, icons: [] }],
@@ -92,7 +92,7 @@ describe('document startup', () => {
     });
     localStorage.setItem('mcptoolkit-editor-content', source);
     render(<DocProvider><DraftProjection /><CurrentText /></DocProvider>);
-    expect(screen.getByTestId('selector').textContent).toBe('0.9.1-draft.1');
+    expect(screen.getByTestId('selector').textContent).toBe('0.9.1-rc.1');
     fireEvent.click(screen.getByRole('button', { name: 'Older protocol' }));
     expect(JSON.parse(screen.getByTestId('resolved').textContent!).tools[0].inputSchema).toEqual({ type: 'object' });
     fireEvent.click(screen.getByRole('button', { name: 'Newer protocol' }));

@@ -6,7 +6,7 @@ import { useRef, useCallback, useState, useEffect } from 'react';
 import MonacoEditor, { type OnMount, type OnChange } from '@monaco-editor/react';
 import { type editor } from 'monaco-editor';
 import { useDoc } from '../hooks/useDoc';
-import { V0_9_1_DRAFT_1_SCHEMA_URI } from '@mcpdesc/core';
+import { V0_9_1_RC_1_SCHEMA_URI } from '@mcpdesc/core';
 import { MCPDESC_SCHEMA_URI } from '../core';
 import { MCPDESC_DRAFT_FORMAT_VERSION } from '../core/validator';
 import { diagnosticMessage } from '../core/diagnosticMessage';
@@ -152,7 +152,7 @@ export default function Editor() {
     const draft = state.doc?.mcpdesc === MCPDESC_DRAFT_FORMAT_VERSION;
     monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
       validate: true,
-      schemas: [{ uri: draft ? V0_9_1_DRAFT_1_SCHEMA_URI : MCPDESC_SCHEMA_URI, fileMatch: ['*'], schema: draft ? mcpdescDraftSchema : mcpdescSchema }],
+      schemas: [{ uri: draft ? V0_9_1_RC_1_SCHEMA_URI : MCPDESC_SCHEMA_URI, fileMatch: ['*'], schema: draft ? mcpdescDraftSchema : mcpdescSchema }],
       allowComments: false,
       enableSchemaRequest: false,
       schemaValidation: 'ignore',

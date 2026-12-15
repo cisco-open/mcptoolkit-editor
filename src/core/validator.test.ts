@@ -149,10 +149,10 @@ describe('0.9.0 validation', () => {
   });
 });
 
-describe('0.9.1 draft validation', () => {
-  it('pins the draft for schema-less documents and permits empty primitive lists', () => {
+describe('0.9.1 release candidate validation', () => {
+  it('selects the release candidate for schema-less documents and permits empty primitive lists', () => {
     const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', tools: [], resources: [], prompts: [] });
-    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-draft.1' });
+    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-rc.1' });
   });
 
   it('accepts empty selected primitive attributes without changing stable rules', () => {
@@ -163,16 +163,16 @@ describe('0.9.1 draft validation', () => {
     expect(stable.valid).toBe(false);
   });
 
-  it('accepts a pinned draft schema and empty prompt attributes but not empty info icons', () => {
+  it('accepts a pinned release candidate schema and empty prompt and info icons', () => {
     const draft = {
-      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-draft.1.json',
+      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json',
       prompts: [{ name: 'empty', arguments: [], completionExamples: {} }],
     };
     expect(new McpDescValidator().validateDocument(draft).valid).toBe(true);
-    expect(new McpDescValidator().validateDocument({ ...draft, info: { ...draft.info, icons: [] } }).valid).toBe(false);
+    expect(new McpDescValidator().validateDocument({ ...draft, info: { ...draft.info, icons: [] } }).valid).toBe(true);
   });
 
-  it('rejects a conflicting schema instead of ignoring it when pinning the draft', () => {
+  it('rejects a conflicting schema instead of ignoring it when selecting the release candidate', () => {
     const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', $schema: MCPDESC_SCHEMA_URI });
     expect(result.errors).toContainEqual(expect.objectContaining({ path: '/$schema', keyword: 'contradictory-format-version' }));
   });

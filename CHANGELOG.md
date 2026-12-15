@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- toc -->
 
 - [Unreleased](#unreleased)
+- [[3.1.0-rc.1] — 2026-12-16](#310-rc1--2026-12-16)
 - [[3.0.2] — 2026-11-25](#302--2026-11-25)
 - [[3.0.1] — 2026-11-18](#301--2026-11-18)
 - [[3.0.0] — 2026-11-18](#300--2026-11-18)
@@ -37,9 +38,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## Unreleased
 
+## [3.1.0-rc.1] — 2026-12-16
+
+0.9.1 preview support
+
+- 0.9.0 remains the stable mainstream format and the editor’s default for new documents. The editor and viewer also support 0.9.1 using the 0.9.1-rc.1 selector, but there’s no automatic 0.9.0 → 0.9.1 conversion. The existing migration flow is for 0.8 → 0.9.0.
+- The upgraded validator and core libraries provide the underlying 0.9.1 support; the editor and viewer expose it to users.
+
 ### Added
 
-- Experimental MCP Description 0.9.1 draft validation, preview, and native export using locally built candidate libraries. Explicitly empty primitive lists are distinguished from omitted lists.
+- MCP Description 0.9.1-rc.1 validation, preview, native export, and versioned rule documentation links using the published core and validator RC-2 libraries.
+- Explicitly empty primitive lists are distinguished from omitted lists.
 
 ## [3.0.2] — 2026-11-25
 

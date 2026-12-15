@@ -31,7 +31,6 @@ import type { SupportedProtocolVersion } from '@mcpdesc/validator/browser';
 import {
   MCPDESC_SPECIFICATION,
   McpDescValidator,
-  draftSelector,
   legacySourceFindings,
   unsupportedFormatMessage,
   type McpDescDocument,
@@ -433,7 +432,6 @@ export function DocProvider({ children }: { children: ReactNode }) {
     if (!state.doc || !state.selectedProtocolVersion) return state.doc;
     const projection = projectEffectiveProtocolView(state.doc, {
       protocolVersion: state.selectedProtocolVersion,
-      selector: draftSelector(state.doc),
     });
     return projection.ok ? projection.value as McpDescDocument : state.doc;
   }, [state.doc, state.selectedProtocolVersion]);
@@ -442,7 +440,7 @@ export function DocProvider({ children }: { children: ReactNode }) {
   const resolution = useMemo(
     () => (effectiveDoc
       ? effectiveDoc.components
-        ? resolveMcpDescriptionComponentReferences(effectiveDoc, { selector: draftSelector(effectiveDoc) })
+        ? resolveMcpDescriptionComponentReferences(effectiveDoc)
         : { ok: true as const, value: effectiveDoc }
       : null),
     [effectiveDoc],
