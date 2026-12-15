@@ -684,7 +684,11 @@ function ToolsCard({ doc, selectedProtocolVersion, errorPaths, defaultOpen, badg
   exampleDisplay: ExampleDisplayMode; onExampleSelect?: (selection: ExampleSelection) => void;
   renderAction?: CardActionRenderer;
 }) {
-  if (!doc.tools?.length) return null;
+  if (!doc.tools?.length) {
+    return doc.mcpdesc === '0.9.1' && Array.isArray(doc.tools)
+      ? <Section title="Tools" count={0} defaultOpen={defaultOpen} action={renderAction?.({ section: 'tools' })}><div className="text-xs text-gray-500">Empty list</div></Section>
+      : null;
+  }
   const visible = doc.tools.filter((t, i) => {
     if (errorPaths.has(`/tools/${i}`)) return false;
     if (disabledTags.size > 0 && t.tags?.length && t.tags.every(tag => disabledTags.has(tag))) return false;
@@ -794,12 +798,16 @@ function ResourcesCard({ doc, errorPaths, defaultOpen, badge, disabledTags, exam
     return true;
   });
   const total = resources.length + templates.length;
-  if (!total) return null;
+  const emptyResources = doc.mcpdesc === '0.9.1' && Array.isArray(doc.resources) && doc.resources.length === 0;
+  const emptyTemplates = doc.mcpdesc === '0.9.1' && Array.isArray(doc.resourceTemplates) && doc.resourceTemplates.length === 0;
+  if (!total && !emptyResources && !emptyTemplates) return null;
   return (
     <Section title="Resources" count={total} defaultOpen={defaultOpen} action={renderAction && <>
-      {resources.length > 0 && renderAction({ section: 'resources' })}
-      {templates.length > 0 && <span className="inline-flex items-center gap-1 text-xs font-normal text-gray-500">Templates {renderAction({ section: 'resourceTemplates' })}</span>}
+      {(resources.length > 0 || emptyResources) && renderAction({ section: 'resources' })}
+      {(templates.length > 0 || emptyTemplates) && <span className="inline-flex items-center gap-1 text-xs font-normal text-gray-500">Templates {renderAction({ section: 'resourceTemplates' })}</span>}
     </>}>
+      {emptyResources && <div className="text-xs text-gray-500">Resources: empty list</div>}
+      {emptyTemplates && <div className="text-xs text-gray-500">Resource templates: empty list</div>}
       {resources.map((r) => {
         const resourceIndex = doc.resources?.indexOf(r) ?? -1;
         return <details key={r.uri} open={defaultOpen} className="mb-2 bg-gray-50 border border-gray-200 rounded">
@@ -864,7 +872,11 @@ function PromptsCard({ doc, errorPaths, defaultOpen, badge, disabledTags, exampl
   exampleDisplay: ExampleDisplayMode; onExampleSelect?: (selection: ExampleSelection) => void;
   renderAction?: CardActionRenderer;
 }) {
-  if (!doc.prompts?.length) return null;
+  if (!doc.prompts?.length) {
+    return doc.mcpdesc === '0.9.1' && Array.isArray(doc.prompts)
+      ? <Section title="Prompts" count={0} defaultOpen={defaultOpen} action={renderAction?.({ section: 'prompts' })}><div className="text-xs text-gray-500">Empty list</div></Section>
+      : null;
+  }
   const visible = doc.prompts.filter((p, i) => {
     if (errorPaths.has(`/prompts/${i}`)) return false;
     if (disabledTags.size > 0 && p.tags?.length && p.tags.every(tag => disabledTags.has(tag))) return false;

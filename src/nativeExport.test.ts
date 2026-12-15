@@ -29,6 +29,18 @@ describe('native exports', () => {
     expect(entry.ok && entry.value).toEqual({ name: 'analyze_game', inputSchema: { type: 'object' } });
   });
 
+  it('pins the draft and preserves an explicitly empty primitive list', () => {
+    const result = projectNativeExport({ ...doc, mcpdesc: '0.9.1', tools: [] }, { kind: 'tool' }, '2025-11-25');
+    expect(result.ok && result.value).toEqual([]);
+  });
+
+  it('does not turn a missing draft primitive list into an empty collection', () => {
+    const withoutTools = { ...doc };
+    delete withoutTools.tools;
+    const result = projectNativeExport({ ...withoutTools, mcpdesc: '0.9.1' }, { kind: 'tool' }, '2025-11-25');
+    expect(result.ok).toBe(false);
+  });
+
   it('does not substitute source values when projection fails', () => {
     const result = projectNativeExport({ ...doc, tools: [{
       name: 'analyze_game', inputSchema: { type: 'object', properties: { flag: true } },

@@ -5,6 +5,7 @@
 import { Fragment, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, ExternalLink, Minus, Plus } from 'lucide-react';
 import type { McpDescriptionRuleResultStatus } from '@mcpdesc/validator/browser';
+import { MCPDESC_DRAFT_SPECIFICATION } from '../core/validator';
 import { useDoc } from '../hooks/useDoc';
 import editorPackage from '../../package.json';
 import ruleMetadata from '../core/rule-titles.generated.json';
@@ -48,7 +49,7 @@ function SortHeader({ column, sort, onSort }: {
 }
 
 function ruleDocumentationUrl(selector: string | null | undefined, rule: string): string | undefined {
-  if (selector !== ruleMetadata.selector) return undefined;
+  if (selector !== ruleMetadata.selector && selector !== MCPDESC_DRAFT_SPECIFICATION) return undefined;
   const match = /^([a-z][a-z0-9-]*)\.([a-z0-9.-]+)$/.exec(rule);
   return match ? `https://mcpdesc.org/docs/rules/${selector}/${match[1]}/${match[2].replace(/\./g, '-')}/` : undefined;
 }

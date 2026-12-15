@@ -10,6 +10,7 @@ import { sourceItemPath } from './navigation';
 import { Download } from 'lucide-react';
 import type { CardActionRenderer } from '../../../packages/mcptoolkit-viewer/src/McpDescCardView';
 import { nativeExportKinds } from '../../nativeExport';
+import { unsupportedFormatMessage } from '../../core/validator';
 
 /** Clickable type bubble that navigates the editor to the item definition */
 function NavBubble({ children, section, value, path, color = 'bg-gray-200 text-gray-500' }: {
@@ -35,7 +36,7 @@ function NavBubble({ children, section, value, path, color = 'bg-gray-200 text-g
 export default function CardView({ doc, validation }: { doc: McpDescDocument; validation?: ValidationResult }) {
   const { state, setSelectedProtocolVersion, revealPathRef, requestNativeExport } = useDoc();
   const renderExportAction: CardActionRenderer = ({ section, identifier, index }) => {
-    if (state.doc?.mcpdesc !== '0.9.0') return null;
+    if (!state.doc || unsupportedFormatMessage(state.doc.mcpdesc)) return null;
     const config = nativeExportKinds.find(({ collection }) => collection === section)!;
     const label = identifier === undefined ? `Export native ${config.label}` : `Export native ${identifier}`;
     return (
@@ -73,7 +74,7 @@ export default function CardView({ doc, validation }: { doc: McpDescDocument; va
       sourceDoc={state.doc ?? undefined}
       validation={validation}
       renderBadge={navBadgeRenderer}
-      renderAction={state.doc?.mcpdesc === '0.9.0' ? renderExportAction : undefined}
+      renderAction={state.doc && !unsupportedFormatMessage(state.doc.mcpdesc) ? renderExportAction : undefined}
       exampleDisplay="names"
       onExampleSelect={({ path }) => revealPathRef.current?.(path)}
       protocolVersionProjectionMode="enabled"

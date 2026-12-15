@@ -32,6 +32,26 @@ sections:
 });
 
 describe('McpToolkitViewer', () => {
+  it('validates and renders draft documents with empty primitive lists', async () => {
+    const container = document.createElement('div');
+    container.id = 'viewer-draft-test';
+    document.body.appendChild(container);
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const viewer = McpToolkitViewer({ dom_id: '#viewer-draft-test', spec: {
+      mcpdesc: '0.9.1', info: { name: 'draft-viewer', version: '1' }, protocolVersions: ['2025-11-25'], tools: [],
+    } });
+    try {
+      await waitFor(() => expect(container.textContent).toContain('draft-viewer'));
+      expect(container.textContent).toContain('Empty list');
+      expect(container.textContent).not.toContain('Unsupported');
+      expect(warning).not.toHaveBeenCalled();
+    } finally {
+      viewer.destroy();
+      container.remove();
+      warning.mockRestore();
+    }
+  });
+
   it('downloads the public source response without parsing it', async () => {
     const parsed = parseMcpDescriptionSource(inlineSource);
     if (!parsed.ok) throw new Error('fixture does not parse');
