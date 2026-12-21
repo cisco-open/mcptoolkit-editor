@@ -5,7 +5,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { parseMcpDescriptionSource } from '@mcpdesc/core/documents';
-import { McpToolkitViewer, parseYaml } from './index';
+import { McpToolkitViewer, parseYaml, version } from './index';
+import viewerPackage from '../package.json';
 import type { McpDescDocument, ValidationResult } from '@core/types';
 
 import inlineSource from '../../../src/core/__fixtures__/components/valid/equivalent-inline.yaml?raw';
@@ -32,6 +33,10 @@ sections:
 });
 
 describe('McpToolkitViewer', () => {
+  it('exports the package version', () => {
+    expect(version).toBe(viewerPackage.version);
+  });
+
   it('validates and renders draft documents with empty primitive lists', async () => {
     const container = document.createElement('div');
     container.id = 'viewer-draft-test';

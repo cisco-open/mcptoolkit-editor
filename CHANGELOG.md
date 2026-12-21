@@ -48,6 +48,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 ### Added
 
 - MCP Description 0.9.1-rc.2 validation, preview, native export, and versioned rule documentation links using the published core and validator RC-3 libraries.
+- Prepare viewer 3.2.0-rc.1 with the same 0.9.1-rc.2 support.
 - Explicitly empty primitive lists are distinguished from omitted lists.
 - Native list projection returns an empty array for omitted primitive lists, without asserting that the server exposes no primitives of that kind.
 

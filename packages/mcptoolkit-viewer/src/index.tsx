@@ -278,7 +278,7 @@ export function McpToolkitViewer(options: McpToolkitViewerOptions): McpToolkitVi
 }
 
 // Package version
-export const version = '3.1.0';
+export const version = '3.2.0-rc.1';
 
 // Re-export for consumers
 export { McpDescCardView } from './McpDescCardView';
