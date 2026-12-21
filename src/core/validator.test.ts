@@ -152,7 +152,7 @@ describe('0.9.0 validation', () => {
 describe('0.9.1 release candidate validation', () => {
   it('selects the release candidate for schema-less documents and permits empty primitive lists', () => {
     const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', tools: [], resources: [], prompts: [] });
-    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-rc.1' });
+    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-rc.2' });
   });
 
   it('accepts empty selected primitive attributes without changing stable rules', () => {
@@ -165,7 +165,7 @@ describe('0.9.1 release candidate validation', () => {
 
   it('accepts a pinned release candidate schema and empty prompt and info icons', () => {
     const draft = {
-      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json',
+      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json',
       prompts: [{ name: 'empty', arguments: [], completionExamples: {} }],
     };
     expect(new McpDescValidator().validateDocument(draft).valid).toBe(true);

@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { defaultSpecifications, specificationProvenance } from '@mcpdesc/validator';
 
 const selector = process.argv[2] ?? defaultSpecifications['0.9.0'].selector;
-if (!['0.9.0', '0.9.1-rc.1'].includes(selector)) throw new Error(`Unsupported selector ${selector}`);
+if (!['0.9.0', '0.9.1-rc.2'].includes(selector)) throw new Error(`Unsupported selector ${selector}`);
 const source = new URL(`./snapshots/${selector}/schema.json`, import.meta.resolve('@mcpdesc/validator'));
 const schema = await readFile(source);
 const provenance = specificationProvenance[selector];

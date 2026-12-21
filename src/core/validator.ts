@@ -7,7 +7,7 @@ import {
   validateMcpDescription,
   type McpDescriptionDiagnostic,
 } from '@mcpdesc/validator/browser';
-import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION, V0_9_1_RC_1_SPECIFICATION } from '@mcpdesc/core';
+import { V0_9_SCHEMA_URI, V0_9_SPECIFICATION, V0_9_1_RC_2_SPECIFICATION } from '@mcpdesc/core';
 import type { ValidationIssue, ValidationResult } from './types';
 
 /** Stable MCP Description format version. */
@@ -16,7 +16,7 @@ export const MCPDESC_FORMAT_VERSION = '0.9.0';
 export const MCPDESC_SPECIFICATION = V0_9_SPECIFICATION;
 export const MCPDESC_SCHEMA_URI = V0_9_SCHEMA_URI;
 export const MCPDESC_DRAFT_FORMAT_VERSION = '0.9.1';
-export const MCPDESC_DRAFT_SPECIFICATION = V0_9_1_RC_1_SPECIFICATION;
+export const MCPDESC_DRAFT_SPECIFICATION = V0_9_1_RC_2_SPECIFICATION;
 
 export function draftSelector(data: unknown): typeof MCPDESC_DRAFT_SPECIFICATION | undefined {
   return isObject(data) && data.mcpdesc === MCPDESC_DRAFT_FORMAT_VERSION

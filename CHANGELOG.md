@@ -42,13 +42,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 0.9.1 preview support
 
-- 0.9.0 remains the stable mainstream format and the editor’s default for new documents. The editor and viewer also support 0.9.1 using the 0.9.1-rc.1 selector, but there’s no automatic 0.9.0 → 0.9.1 conversion. The existing migration flow is for 0.8 → 0.9.0.
+- 0.9.0 remains the stable mainstream format and the editor’s default for new documents. The editor and viewer also support 0.9.1 using the 0.9.1-rc.2 selector, but there’s no automatic 0.9.0 → 0.9.1 conversion. The existing migration flow is for 0.8 → 0.9.0.
 - The upgraded validator and core libraries provide the underlying 0.9.1 support; the editor and viewer expose it to users.
 
 ### Added
 
-- MCP Description 0.9.1-rc.1 validation, preview, native export, and versioned rule documentation links using the published core and validator RC-2 libraries.
+- MCP Description 0.9.1-rc.2 validation, preview, native export, and versioned rule documentation links using the published core and validator RC-3 libraries.
 - Explicitly empty primitive lists are distinguished from omitted lists.
+- Native list projection returns an empty array for omitted primitive lists, without asserting that the server exposes no primitives of that kind.
 
 ## [3.0.2] — 2026-11-25
 

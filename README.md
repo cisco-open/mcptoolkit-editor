@@ -12,8 +12,8 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 > **Current: MCP Description 0.9.0 and 0.9.1 release candidate**
 >
 > The editor and viewer edit, validate, and render stable `mcpdesc: 0.9.0`
-> and `mcpdesc: 0.9.1` using the `0.9.1-rc.1` selector, which is the validator's
-> default for that format version. See the [0.9.1-rc.1 rules and documentation](https://mcpdesc.org/docs/rules/0.9.1-rc.1/).
+> and `mcpdesc: 0.9.1` using the `0.9.1-rc.2` selector, which is the validator's
+> default for that format version. See the [0.9.1-rc.2 rules and documentation](https://mcpdesc.org/docs/rules/0.9.1-rc.2/).
 > Loading, pasting, or importing a 0.8 document opens a review that migrates it
 > to 0.9.0 after confirmation.
 >
@@ -23,7 +23,7 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 > [`v1/main` branch](https://github.com/cisco-open/mcptoolkit-editor/tree/v1/main).
 
 - **Monaco Editor** — JSON Schema-driven autocomplete, inline squiggles, folding, and syntax highlighting for JSON and YAML
-- **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or `0.9.1-rc.1`, with per-rule results and plain-language diagnostics
+- **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or `0.9.1-rc.2`, with per-rule results and plain-language diagnostics
 - **Reviewed 0.8 migration** — 0.8 documents open a migration review with source problems, explicit blocker fixes, and a JSON Patch report; the final schema identity is always emitted
 - **Native MCP projection** — inspect and export tools, resources, resource templates, or prompts for one protocol revision
 - **Cards preview** — collapsible server, transport, security, capability, and named example views, including protocol-scoped Effective Protocol Views
@@ -154,10 +154,12 @@ Diagnostics follow the common fields in the
 rule identity, severity, and path, plus optional messages, producer codes, and
 protocol versions. The editor normalizes paths into clickable JSON pointers;
 parser diagnostics need not identify a rule.
-The editor uses the validator's default `0.9.1-rc.1` selector for
+The editor uses the validator's default `0.9.1-rc.2` selector for
 `mcpdesc: 0.9.1`. Root primitive lists distinguish omission from an explicit
-empty array. Rule links target the published versioned documentation;
-rule titles continue to use the stable 0.9.0 catalog. When changing a document's
+empty array. Native list projection returns an empty array for either, which
+does not establish that the server exposes no primitives of that kind.
+Rule links target the published versioned documentation; rule titles are shown
+for the stable 0.9.0 catalog only. When changing a document's
 format, remove or update any conflicting `$schema` identity.
 No automatic 0.9.0-to-0.9.1 migration is performed.
 
