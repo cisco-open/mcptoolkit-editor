@@ -29,7 +29,6 @@ import { parseMcpDescriptionSource } from '@mcpdesc/core/documents';
 import { resolveMcpDescriptionComponentReferences } from '@mcpdesc/core/components';
 import type { SupportedProtocolVersion } from '@mcpdesc/validator/browser';
 import {
-  MCPDESC_FORMAT_VERSION,
   MCPDESC_SPECIFICATION,
   McpDescValidator,
   legacySourceFindings,
@@ -75,7 +74,7 @@ export interface MigrationReport {
 
 export type MigrationState =
   | { status: 'idle' }
-  /** The source declares a format version other than 0.9.0; preview and exports are unavailable. */
+  /** The source declares an unsupported format version; preview and exports are unavailable. */
   | { status: 'unsupported'; sourceText: string; message: string; migratable: boolean }
   | { status: 'succeeded'; report: MigrationReport };
 
@@ -426,7 +425,7 @@ export function DocProvider({ children }: { children: ReactNode }) {
   const requestNativeExport = (request: NativeExportRequest) => {
     const parsed = parseMcpDescriptionSource(state.text);
     if (!parsed.ok || typeof parsed.value !== 'object' || parsed.value === null
-      || Array.isArray(parsed.value) || parsed.value.mcpdesc !== MCPDESC_FORMAT_VERSION) return;
+      || Array.isArray(parsed.value) || unsupportedFormatMessage(parsed.value.mcpdesc)) return;
     setNativeExportReview({ ...request, doc: parsed.value as McpDescDocument, sourceText: state.text });
   };
   const effectiveDoc = useMemo(() => {

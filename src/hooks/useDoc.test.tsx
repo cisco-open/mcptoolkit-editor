@@ -19,6 +19,17 @@ function CurrentText() {
   return <output data-testid="current-text">{state.text}</output>;
 }
 
+function DraftProjection() {
+  const { state, effectiveDoc, resolvedDoc, setSelectedProtocolVersion } = useDoc();
+  return <>
+    <button onClick={() => setSelectedProtocolVersion('2025-11-25')}>Older protocol</button>
+    <button onClick={() => setSelectedProtocolVersion('2026-07-28')}>Newer protocol</button>
+    <output data-testid="effective">{JSON.stringify(effectiveDoc)}</output>
+    <output data-testid="resolved">{JSON.stringify(resolvedDoc)}</output>
+    <output data-testid="selector">{state.validation.selector}</output>
+  </>;
+}
+
 function captureDownloads() {
   const blobs: Blob[] = [];
   const filenames: string[] = [];
@@ -71,6 +82,25 @@ describe('document startup', () => {
     vi.unstubAllGlobals();
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  });
+
+  it('projects and resolves 0.9.1 documents while preserving authored list presence', () => {
+    const source = JSON.stringify({
+      mcpdesc: '0.9.1', info: { name: 'draft', version: '1' }, protocolVersions: ['2025-11-25', '2026-07-28'],
+      tools: [{ name: 'search', protocolVersions: ['2025-11-25'], inputSchema: { $componentRef: '#/components/schemas/Input' }, icons: [] }],
+      resources: [], components: { schemas: { Input: { type: 'object' } } },
+    });
+    localStorage.setItem('mcptoolkit-editor-content', source);
+    render(<DocProvider><DraftProjection /><CurrentText /></DocProvider>);
+    expect(screen.getByTestId('selector').textContent).toBe('0.9.1-rc.2');
+    fireEvent.click(screen.getByRole('button', { name: 'Older protocol' }));
+    expect(JSON.parse(screen.getByTestId('resolved').textContent!).tools[0].inputSchema).toEqual({ type: 'object' });
+    fireEvent.click(screen.getByRole('button', { name: 'Newer protocol' }));
+    const projected = JSON.parse(screen.getByTestId('effective').textContent!);
+    expect(projected.tools).toEqual([]);
+    expect(projected.resources).toEqual([]);
+    expect(projected).not.toHaveProperty('prompts');
+    expect(screen.getByTestId('current-text').textContent).toBe(source);
   });
 
   it('loads and selects a URL example instead of saved content', () => {

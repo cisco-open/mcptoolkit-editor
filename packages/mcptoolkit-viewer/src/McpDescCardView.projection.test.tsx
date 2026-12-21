@@ -64,6 +64,21 @@ const sourceDoc = {
 } satisfies McpDescDocument;
 
 describe('McpDescCardView protocol projections', () => {
+  it('distinguishes empty draft primitive lists from omitted lists', () => {
+    const doc = { mcpdesc: '0.9.1', info: baseDoc.info, protocolVersions: baseDoc.protocolVersions };
+    const { queryByText, getByText, rerender } = render(<McpDescCardView doc={doc} />);
+    expect(queryByText('Tools', { exact: true })).toBeNull();
+    expect(queryByText('Resources: empty list')).toBeNull();
+    rerender(<McpDescCardView doc={{ ...doc, tools: [], resources: [], resourceTemplates: [], prompts: [] }} />);
+    expect(getByText('Tools', { exact: true }).parentElement?.textContent).toContain('(0)');
+    expect(getByText('Prompts', { exact: true }).parentElement?.textContent).toContain('(0)');
+    expect(getByText('Resources: empty list')).toBeTruthy();
+    expect(getByText('Resource templates: empty list')).toBeTruthy();
+    rerender(<McpDescCardView doc={{ ...doc, mcpdesc: '0.9.0', tools: [], resources: [], prompts: [] }} />);
+    expect(queryByText('Tools', { exact: true })).toBeNull();
+    expect(queryByText('Resources: empty list')).toBeNull();
+  });
+
   it('renders compact custom protocol version controls', () => {
     const onProtocolVersionSelect = vi.fn();
     const protocolVersionOptions: McpProtocolVersion[] = ['2025-11-25', '2026-07-28'];

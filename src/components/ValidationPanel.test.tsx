@@ -138,13 +138,17 @@ describe('ValidationPanel', () => {
     expect(JSON.stringify(context.state.validation.results)).toBe(original);
   });
 
-  it('links rules to versioned documentation only for the catalog selector', () => {
+  it('links rules to published documentation for stable and release candidate selectors', () => {
     const view = render(<ValidationPanel />);
     expandRules();
     const link = screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' });
     expect(link.getAttribute('href')).toBe('https://mcpdesc.org/docs/rules/0.9.0/mcp/annotations-last-modified-protocol-version/');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    context.state.validation = { ...context.state.validation, selector: '0.9.1-rc.2' };
+    view.rerender(<ValidationPanel />);
+    expect(screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' }).getAttribute('href'))
+      .toBe('https://mcpdesc.org/docs/rules/0.9.1-rc.2/mcp/annotations-last-modified-protocol-version/');
     context.state.validation = { ...context.state.validation, selector: null };
     view.rerender(<ValidationPanel />);
     expect(screen.queryByRole('link', { name: /^Open documentation/ })).toBeNull();

@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pa
 
 ## Unreleased
 
+## [3.1.0-rc.1] — 2026-12-16
+
+### Changed
+
+- Ship the editor bundle with MCP Description 0.9.1-rc.2 support.
+
 ## [3.0.2] — 2026-11-25
 
 ### Changed

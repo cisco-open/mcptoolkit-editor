@@ -29,6 +29,22 @@ describe('native exports', () => {
     expect(entry.ok && entry.value).toEqual({ name: 'analyze_game', inputSchema: { type: 'object' } });
   });
 
+  it('projects an explicitly empty 0.9.1 primitive list', () => {
+    const result = projectNativeExport({ ...doc, mcpdesc: '0.9.1', tools: [] }, { kind: 'tool' }, '2025-11-25');
+    expect(result.ok && result.value).toEqual([]);
+  });
+
+  it('returns an empty native list for an omitted 0.9.1 primitive list without changing the source', () => {
+    const withoutTools = { ...doc };
+    delete withoutTools.tools;
+    const source = { ...withoutTools, mcpdesc: '0.9.1' };
+    const result = projectNativeExport(source, { kind: 'tool' }, '2025-11-25');
+    expect(result.ok && result.value).toEqual([]);
+    expect(source).not.toHaveProperty('tools');
+    const entry = projectNativeExport(source, { kind: 'tool', identifier: 'missing' }, '2025-11-25');
+    expect(entry.ok).toBe(false);
+  });
+
   it('does not substitute source values when projection fails', () => {
     const result = projectNativeExport({ ...doc, tools: [{
       name: 'analyze_game', inputSchema: { type: 'object', properties: { flag: true } },

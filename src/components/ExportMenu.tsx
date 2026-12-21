@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Download } from 'lucide-react';
 import { nativeExportKinds } from '../nativeExport';
 import { useDoc } from '../hooks/useDoc';
+import { unsupportedFormatMessage } from '../core/validator';
 
 export default function ExportMenu({ onJSON, onYAML, onMarkdown }: {
   onJSON: () => void;
@@ -61,7 +62,7 @@ export default function ExportMenu({ onJSON, onYAML, onMarkdown }: {
           <div className="my-1 border-t border-zinc-700" role="separator" />
           <button
             ref={nativeTriggerRef} type="button" role="menuitem" aria-haspopup="menu" aria-expanded={nativeOpen}
-            disabled={state.doc?.mcpdesc !== '0.9.0'} title={state.doc?.mcpdesc !== '0.9.0' ? 'Requires MCP Description 0.9.0' : undefined}
+            disabled={!state.doc || !!unsupportedFormatMessage(state.doc.mcpdesc)} title={!state.doc || unsupportedFormatMessage(state.doc.mcpdesc) ? 'Requires a supported MCP Description version' : undefined}
             className={itemClass} onClick={() => setNativeOpen(!nativeOpen)}
             onKeyDown={(event) => { if (event.key === 'ArrowRight') { event.preventDefault(); setNativeOpen(true); } }}
           >Native MCP<ChevronRight size={14} className="ml-auto" aria-hidden="true" /></button>
