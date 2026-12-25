@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertTo09, conversionFixes } from './conversion';
+import { convertTo09, convertTo091, conversionFixes } from './conversion';
 import { McpDescValidator, MCPDESC_SCHEMA_URI, MCPDESC_SPECIFICATION } from './validator';
 import { projectMcpNativeValue } from '@mcpdesc/core';
 
@@ -8,6 +8,29 @@ const source = {
   info: { name: 'test', version: '1.0' },
   protocolVersions: ['2025-11-25'],
 };
+
+describe('0.9.0 to 0.9.1 conversion', () => {
+  it.each([undefined, MCPDESC_SCHEMA_URI])('preserves list presence and updates an existing schema: %s', ($schema) => {
+    const document = {
+      ...source, mcpdesc: '0.9.0', ...($schema ? { $schema } : {}),
+      tools: [{ name: 'inspect', inputSchema: { type: 'object' } }],
+    };
+    const original = structuredClone(document);
+    const result = convertTo091(document);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.mcpdesc).toBe('0.9.1');
+    expect(result.value.tools).toEqual(document.tools);
+    expect(result.value).not.toHaveProperty('resources');
+    if ($schema) {
+      expect(result.value.$schema).toBe('https://mcpdesc.org/schema/mcp-description/0.9.1.json');
+    } else {
+      expect(result.value).not.toHaveProperty('$schema');
+    }
+    expect(new McpDescValidator().validateDocument(result.value).valid).toBe(true);
+    expect(document).toEqual(original);
+  });
+});
 
 describe('0.8.0 to 0.9.0 conversion', () => {
   it.each([undefined, 'https://mcpdesc.org/schema/mcp-description/0.8.0.json'])(
@@ -21,6 +44,7 @@ describe('0.8.0 to 0.9.0 conversion', () => {
       expect(result.patch).toContainEqual({
         op: $schema ? 'replace' : 'add', path: '/$schema', value: MCPDESC_SCHEMA_URI,
       });
+
       expect(new McpDescValidator().validateDocument(result.value).valid).toBe(true);
       expect(document).toEqual(before);
     },

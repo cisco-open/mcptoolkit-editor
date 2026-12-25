@@ -21,6 +21,7 @@ import {
 import {
   projectEffectiveProtocolView,
   serializeMcpDescription,
+  V0_9_1_SPECIFICATION,
   type JsonValue,
   type McpDescriptionConversionResult,
   type McpDescriptionConversionFix,
@@ -44,7 +45,8 @@ import {
   type ExampleEntry,
 } from '../examples';
 import { replaceEditorUrlSource } from '../editorUrl';
-import { convertTo09 } from '../core/conversion';
+import { convertTo09, convertTo091 } from '../core/conversion';
+import { v09SourceFindings } from '../core/validator';
 import type { NativeExportRequest } from '../nativeExport';
 
 // ============================================================================
@@ -52,22 +54,24 @@ import type { NativeExportRequest } from '../nativeExport';
 // ============================================================================
 
 export type DocFormat = 'json' | 'yaml';
+type MigrationSource = '0.8.0' | '0.9.0';
 
 export interface ConversionReview {
+  sourceVersion: MigrationSource;
   sourceText: string;
   source: McpDescDocument;
   format: DocFormat;
   initialResult: McpDescriptionConversionResult;
   result: McpDescriptionConversionResult;
   fixes: readonly McpDescriptionConversionFix[];
-  /** 0.8 schema and semantic findings that prevent conversion of an invalid source. */
+  /** Source schema and semantic findings that prevent conversion. */
   sourceFindings: readonly ValidationIssue[];
 }
 
-/** Downloadable record of an applied 0.8 to 0.9.0 migration. */
+/** Downloadable record of an applied adjacent-version migration. */
 export interface MigrationReport {
-  source: '0.8.0';
-  selector: typeof MCPDESC_SPECIFICATION;
+  source: MigrationSource;
+  selector: typeof MCPDESC_SPECIFICATION | typeof V0_9_1_SPECIFICATION;
   fixes: readonly McpDescriptionConversionFix[];
   result: Extract<McpDescriptionConversionResult, { ok: true }>;
 }
@@ -95,7 +99,7 @@ interface DocState {
   selectedExampleId: string | null;
   /** Increments when a new document is loaded through an example or import. */
   documentLoadRevision: number;
-  /** Unsupported-version state and the report of an applied 0.8 to 0.9.0 migration. */
+  /** Unsupported-version state and the report of the latest applied migration. */
   migration: MigrationState;
 }
 
@@ -175,11 +179,14 @@ function reviewConversion(
   sourceText: string,
   source: McpDescDocument,
   format: DocFormat,
+  sourceVersion: MigrationSource,
 ): ConversionReview {
-  const result = convertTo09(source);
+  const result = sourceVersion === '0.8.0' ? convertTo09(source) : convertTo091(source);
   return {
-    sourceText, source, format, initialResult: result, result, fixes: [],
-    sourceFindings: !result.ok && result.status === 'invalid-source' ? legacySourceFindings(source) : [],
+    sourceVersion, sourceText, source, format, initialResult: result, result, fixes: [],
+    sourceFindings: !result.ok && result.status === 'invalid-source'
+      ? sourceVersion === '0.8.0' ? legacySourceFindings(source) : v09SourceFindings(source)
+      : [],
   };
 }
 
@@ -270,8 +277,8 @@ export function DocProvider({ children }: { children: ReactNode }) {
   const nativeExport = nativeExportReview?.sourceText === state.text ? nativeExportReview : null;
   const validatorRef = useRef<McpDescValidator | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  // Source text whose migration prompt the author dismissed; avoids reopening it while typing.
-  const declinedConversionRef = useRef<string | null>(null);
+  // Keep a dismissed proposal closed during edits; importing a document resets it.
+  const declinedConversionRef = useRef<MigrationSource | null>(null);
   const revealSectionItemRef = useRef<((section: string, value: string) => void) | null>(null);
   const revealPathRef = useRef<((path: string) => void) | null>(null);
 
@@ -305,14 +312,16 @@ export function DocProvider({ children }: { children: ReactNode }) {
       format = parsed.format;
       const isObject = typeof parsed.value === 'object' && parsed.value !== null && !Array.isArray(parsed.value);
       const message = isObject && 'mcpdesc' in doc ? unsupportedFormatMessage(doc.mcpdesc) : null;
+      const sourceVersion = isObject && (doc.mcpdesc === '0.8.0' || doc.mcpdesc === '0.9.0')
+        ? doc.mcpdesc : null;
+      if (sourceVersion && declinedConversionRef.current !== sourceVersion) {
+        const source = doc;
+        setConversionReview((current) => (current?.sourceText === raw
+          ? current
+          : reviewConversion(raw, source, parsed.format, sourceVersion)));
+      }
       if (message) {
         const migratable = doc.mcpdesc === '0.8.0';
-        if (migratable && declinedConversionRef.current !== raw) {
-          const source = doc;
-          setConversionReview((current) => (current?.sourceText === raw
-            ? current
-            : reviewConversion(raw, source, parsed.format)));
-        }
         dispatch({ type: 'SET_MIGRATION', migration: { status: 'unsupported', sourceText: raw, message, migratable } });
         doc = null;
       }
@@ -363,7 +372,7 @@ export function DocProvider({ children }: { children: ReactNode }) {
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => parseAndValidate(state.text), DEBOUNCE_MS);
     return () => clearTimeout(timerRef.current);
-  }, [state.text, parseAndValidate]);
+  }, [state.text, state.documentLoadRevision, parseAndValidate]);
 
   const setText = useCallback((text: string) => {
     dispatch({ type: 'SET_TEXT', text });
@@ -393,9 +402,10 @@ export function DocProvider({ children }: { children: ReactNode }) {
   const requestConversion = () => {
     const parsed = parseMcpDescriptionSource(state.text);
     if (!parsed.ok || typeof parsed.value !== 'object' || parsed.value === null
-      || Array.isArray(parsed.value) || parsed.value.mcpdesc !== '0.8.0') return;
+      || Array.isArray(parsed.value)
+      || (parsed.value.mcpdesc !== '0.8.0' && parsed.value.mcpdesc !== '0.9.0')) return;
     declinedConversionRef.current = null;
-    setConversionReview(reviewConversion(state.text, parsed.value as McpDescDocument, parsed.format));
+    setConversionReview(reviewConversion(state.text, parsed.value as McpDescDocument, parsed.format, parsed.value.mcpdesc));
   };
   const reviewConversionFixes = (fixes: readonly McpDescriptionConversionFix[]) => {
     if (!conversion) return;
@@ -413,13 +423,18 @@ export function DocProvider({ children }: { children: ReactNode }) {
     dispatch({
       type: 'MIGRATION_SUCCEEDED',
       text,
-      report: { source: '0.8.0', selector: MCPDESC_SPECIFICATION, fixes: conversion.fixes, result: conversion.result },
+      report: {
+        source: conversion.sourceVersion,
+        selector: conversion.sourceVersion === '0.8.0' ? MCPDESC_SPECIFICATION : V0_9_1_SPECIFICATION,
+        fixes: conversion.fixes,
+        result: conversion.result,
+      },
     });
     replaceEditorUrlSource({ type: 'document' });
     setConversionReview(null);
   };
   const cancelConversion = () => {
-    if (conversion) declinedConversionRef.current = conversion.sourceText;
+    if (conversion) declinedConversionRef.current = conversion.sourceVersion;
     setConversionReview(null);
   };
   const requestNativeExport = (request: NativeExportRequest) => {

@@ -138,20 +138,55 @@ describe('ValidationPanel', () => {
     expect(JSON.stringify(context.state.validation.results)).toBe(original);
   });
 
-  it('links rules to published documentation for stable and release candidate selectors', () => {
+  it('links prerelease selectors to draft docs and final selectors to their versioned docs', () => {
     const view = render(<ValidationPanel />);
     expandRules();
     const link = screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' });
     expect(link.getAttribute('href')).toBe('https://mcpdesc.org/docs/rules/0.9.0/mcp/annotations-last-modified-protocol-version/');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-    context.state.validation = { ...context.state.validation, selector: '0.9.1-rc.2' };
+    for (const selector of ['0.9.2-draft.1', '0.9.2.draft-1', '0.9.2-rc.2']) {
+      context.state.validation = { ...context.state.validation, selector };
+      view.rerender(<ValidationPanel />);
+      expect(screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' }).getAttribute('href'))
+        .toBe('https://mcpdesc.org/docs/rules/draft/mcp/annotations-last-modified-protocol-version/');
+    }
+    for (const selector of ['0.9.1-draft.1', '0.9.1.draft-1', '0.9.1-rc.2', '0.9.1-rc.3']) {
+      context.state.validation = { ...context.state.validation, selector };
+      view.rerender(<ValidationPanel />);
+      expect(screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' }).getAttribute('href'))
+        .toBe('https://mcpdesc.org/docs/rules/0.9.1/mcp/annotations-last-modified-protocol-version/');
+    }
+    for (const selector of ['0.9.0-rc.1', '0.9.0.draft-1']) {
+      context.state.validation = { ...context.state.validation, selector };
+      view.rerender(<ValidationPanel />);
+      expect(screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' }).getAttribute('href'))
+        .toBe('https://mcpdesc.org/docs/rules/0.9.0/mcp/annotations-last-modified-protocol-version/');
+    }
+    context.state.validation = { ...context.state.validation, selector: '0.9.1' };
     view.rerender(<ValidationPanel />);
     expect(screen.getByRole('link', { name: 'Open documentation for mcp.annotations.last-modified.protocol-version' }).getAttribute('href'))
-      .toBe('https://mcpdesc.org/docs/rules/0.9.1-rc.2/mcp/annotations-last-modified-protocol-version/');
+      .toBe('https://mcpdesc.org/docs/rules/0.9.1/mcp/annotations-last-modified-protocol-version/');
     context.state.validation = { ...context.state.validation, selector: null };
     view.rerender(<ValidationPanel />);
     expect(screen.queryByRole('link', { name: /^Open documentation/ })).toBeNull();
+    context.state.validation = { ...context.state.validation, selector: 'not-a-version' };
+    view.rerender(<ValidationPanel />);
+    expect(screen.queryByRole('link', { name: /^Open documentation/ })).toBeNull();
+  });
+
+  it('uses the final 0.9.1 catalog only for the matching selector', () => {
+    context.state.validation = {
+      valid: true, errors: [], warnings: [], selector: '0.9.1',
+      results: [{ rule: 'mcpdesc.primitive-example.members', status: 'passed' }],
+    };
+    const view = render(<ValidationPanel />);
+    expandRules();
+    expect(screen.getByText('Check primitive examples and their maps')).toBeTruthy();
+    context.state.validation = { ...context.state.validation, selector: '0.9.1-rc.2' };
+    view.rerender(<ValidationPanel />);
+    expect(screen.queryByText('Check primitive examples and their maps')).toBeNull();
+    expect(screen.getByText('Title unavailable')).toBeTruthy();
   });
 
   it('shows errors, warnings, and passed rules together with expandable diagnostic details', () => {

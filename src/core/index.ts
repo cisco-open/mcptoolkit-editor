@@ -8,7 +8,6 @@ export {
   MCPDESC_SPECIFICATION,
   LAST_0_8_EDITOR_RELEASE,
   McpDescValidator,
-  draftSelector,
   legacySourceFindings,
   toPointer,
   unsupportedFormatMessage,

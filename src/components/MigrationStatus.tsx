@@ -5,15 +5,24 @@
 import { useDoc } from '../hooks/useDoc';
 
 export default function MigrationStatus() {
-  const { state } = useDoc();
+  const { state, requestConversion } = useDoc();
   const { migration } = state;
-  if (migration.status !== 'succeeded') return null;
+  const offer = state.doc?.mcpdesc === '0.9.0' && migration.status !== 'unsupported';
+  if (migration.status !== 'succeeded') {
+    return offer ? (
+      <div className="flex shrink-0 justify-end border-t border-gray-200 bg-gray-50 px-3 py-2 text-xs">
+        <button type="button" className="text-blue-700 underline hover:text-blue-900" onClick={requestConversion}>
+          Migrate to 0.9.1
+        </button>
+      </div>
+    ) : null;
+  }
 
   const { report } = migration;
   const warnings = report.result.diagnostics.filter(({ severity }) => severity === 'warning').length;
   const message = warnings > 0
-    ? `Migrated from 0.8.0 to 0.9.0 with ${warnings} warning${warnings === 1 ? '' : 's'}`
-    : 'Migrated from 0.8.0 to 0.9.0 successfully';
+    ? `Migrated from ${report.source} to ${report.selector} with ${warnings} warning${warnings === 1 ? '' : 's'}`
+    : `Migrated from ${report.source} to ${report.selector} successfully`;
 
   const downloadReport = () => {
     const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: 'application/json' });
@@ -33,6 +42,7 @@ export default function MigrationStatus() {
       <button type="button" className="text-blue-700 underline hover:text-blue-900" onClick={downloadReport}>
         Download report
       </button>
+      {offer && <button type="button" className="text-blue-700 underline hover:text-blue-900" onClick={requestConversion}>Migrate to 0.9.1</button>}
     </div>
   );
 }

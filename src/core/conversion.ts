@@ -1,5 +1,6 @@
 import {
   convertMcpDescriptionVersion,
+  V0_9_1_SPECIFICATION,
   type CoreDiagnostic,
   type McpDescriptionConversionFix,
   type McpDescriptionConversionFixKind,
@@ -27,6 +28,15 @@ export function convertTo09(
     value: { ...result.value, $schema: MCPDESC_SCHEMA_URI },
     patch: [...result.patch, { op: 'add', path: '/$schema', value: MCPDESC_SCHEMA_URI }],
   };
+}
+
+/** Convert a 0.9.0 document to the stable 0.9.1 snapshot. */
+export function convertTo091(document: unknown): McpDescriptionConversionResult {
+  return convertMcpDescriptionVersion(document, {
+    from: '0.9.0',
+    to: '0.9.1',
+    selector: V0_9_1_SPECIFICATION,
+  });
 }
 
 export function conversionFixes(diagnostic: CoreDiagnostic): readonly McpDescriptionConversionFixKind[] {

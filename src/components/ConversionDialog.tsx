@@ -5,8 +5,6 @@ import { diagnosticMessage } from '../core/diagnosticMessage';
 import { MCPDESC_SPECIFICATION, toPointer } from '../core/validator';
 import { useDoc } from '../hooks/useDoc';
 
-const SPECIFICATION_LABEL = MCPDESC_SPECIFICATION;
-
 export default function ConversionDialog() {
   const { conversion, reviewConversionFixes, applyConversion, cancelConversion, revealPathRef } = useDoc();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -20,7 +18,8 @@ export default function ConversionDialog() {
   }, [open]);
 
   if (!conversion) return null;
-  const { result, initialResult, fixes, sourceFindings } = conversion;
+  const { result, initialResult, fixes, sourceFindings, sourceVersion } = conversion;
+  const targetVersion = sourceVersion === '0.8.0' ? MCPDESC_SPECIFICATION : '0.9.1';
   const reveal = (pointer: string) => {
     cancelConversion();
     revealPathRef.current?.(pointer);
@@ -28,12 +27,12 @@ export default function ConversionDialog() {
 
   const downloadReport = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({
-      source: '0.8.0', selector: MCPDESC_SPECIFICATION, ...result, fixes,
+      source: sourceVersion, selector: targetVersion, ...result, fixes,
       ...(sourceFindings.length > 0 ? { sourceFindings } : {}),
     }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `mcpdesc-${MCPDESC_SPECIFICATION}-migration.json`;
+    link.download = `mcpdesc-${targetVersion}-migration.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -45,12 +44,24 @@ export default function ConversionDialog() {
       onCancel={(event) => { event.preventDefault(); cancelConversion(); }}
       className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl overflow-auto border border-zinc-700 bg-zinc-900 p-5 text-zinc-100 shadow-2xl backdrop:bg-black/65"
     >
-      <h2 id="conversion-title" className="text-base font-semibold">Migrate to MCP Description {SPECIFICATION_LABEL}</h2>
-      <p className="mt-2 text-sm text-zinc-300">
-        This document declares MCP Description 0.8.0, which this editor no longer edits or validates.
-        Review the changes below, then apply the migration to continue editing.
-      </p>
-      <p className="mt-1 text-xs text-amber-300">The result declares mcpdesc 0.9.0 with the explicit {MCPDESC_SPECIFICATION} schema.</p>
+      <h2 id="conversion-title" className="text-base font-semibold">Migrate to MCP Description {targetVersion}</h2>
+      {sourceVersion === '0.8.0' ? (
+        <>
+          <p className="mt-2 text-sm text-zinc-300">
+            This document declares MCP Description 0.8.0, which this editor no longer edits or validates.
+            Review the changes below, then apply the migration to continue editing.
+          </p>
+          <p className="mt-1 text-xs text-amber-300">The result declares mcpdesc 0.9.0 with the explicit {MCPDESC_SPECIFICATION} schema.</p>
+        </>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-zinc-300">This 0.9.0 document remains supported. Review the changes before choosing whether to migrate.</p>
+          <p className="mt-1 text-xs text-amber-300">
+            In 0.9.1, a present primitive list asserts completeness for the described surface and applicable protocol versions.
+            Omitted lists remain unknown. Review these assertions for the intended context before applying.
+          </p>
+        </>
+      )}
       <div className="mt-4 space-y-3 text-xs">
         {initialResult.diagnostics.filter((diagnostic) => conversionFixes(diagnostic).length > 0).map((diagnostic) => {
           const key = JSON.stringify(diagnostic.path);
@@ -79,7 +90,7 @@ export default function ConversionDialog() {
         {sourceFindings.length > 0 && (
           <section aria-labelledby="conversion-source-findings" className="space-y-2">
             <h3 id="conversion-source-findings" className="text-sm font-medium text-red-300">
-              Fix {sourceFindings.length === 1 ? 'this 0.8.0 problem' : `these ${sourceFindings.length} 0.8.0 problems`} before migrating
+              Fix {sourceFindings.length === 1 ? `this ${sourceVersion} problem` : `these ${sourceFindings.length} ${sourceVersion} problems`} before migrating
             </h3>
             <ul className="space-y-2">
               {sourceFindings.map((finding, index) => (
@@ -99,7 +110,7 @@ export default function ConversionDialog() {
             <button type="button" className="break-all text-left underline" onClick={() => reveal(toPointer(diagnostic.path))}>
               {toPointer(diagnostic.path)}
             </button>
-            <p className="break-words">{diagnostic.message ?? diagnostic.rule}</p>
+            <p className="break-words">{diagnostic.code === 'conversion-source-invalid' ? `The source document is not valid under MCP Description ${sourceVersion} rules.` : diagnostic.message ?? diagnostic.rule}</p>
             <p className="break-all text-zinc-400">{diagnostic.rule}</p>
           </div>
         ))}

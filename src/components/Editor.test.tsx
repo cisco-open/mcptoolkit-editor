@@ -91,7 +91,8 @@ describe('Editor document loading', () => {
     view.rerender(<Editor />);
     expect(mocks.monacoInstance.languages.json.jsonDefaults.setDiagnosticsOptions).toHaveBeenLastCalledWith(
       expect.objectContaining({ schemas: [expect.objectContaining({
-        uri: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json', fileMatch: ['*'],
+        uri: 'https://mcpdesc.org/schema/mcp-description/0.9.1.json', fileMatch: ['*'],
+        schema: expect.objectContaining({ $id: 'https://mcpdesc.org/schema/mcp-description/0.9.1.json' }),
       })] }),
     );
   });

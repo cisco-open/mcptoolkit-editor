@@ -3,7 +3,7 @@ import { projectEffectiveProtocolView } from '@mcpdesc/core';
 import { parse } from 'yaml';
 import resultTypeExample from '../../examples/features/multi-version-resultType.yaml?raw';
 import { isComponentReference, type McpDescDocument } from '../core/types';
-import { MCPDESC_SPECIFICATION, McpDescValidator } from '../core/validator';
+import { McpDescValidator } from '../core/validator';
 import { defaultExample, exampleGroups, examples, getExampleFromSearch } from '.';
 
 function hasSuccessfulResult(example: unknown): boolean {
@@ -39,12 +39,13 @@ describe('bundled examples', () => {
     const vendors = exampleGroups.find(({ label }) => label === 'Official Servers');
     const migrations = exampleGroups.find(({ label }) => label === 'Migrations');
     expect(vendors?.entries.map(({ id }) => id)).toEqual(['devnet', 'microsoft-learn', 'miro']);
-    expect(vendors?.entries.map(({ content }) => parse(content).mcpdesc)).toEqual(['0.9.0', '0.9.0', '0.9.0']);
+    expect(vendors?.entries.map(({ content }) => parse(content).mcpdesc)).toEqual(['0.9.1', '0.9.1', '0.9.1']);
     expect(migrations?.entries.map(({ id, content }) => [id, parse(content).mcpdesc])).toEqual([
+      ['basic-v0-9', '0.9.0'],
       ['basic-v0-8', '0.8.0'],
       ['basic-v0-7', '0.7.0'],
     ]);
-    for (const id of ['basic-v0-8', 'basic-v0-7']) {
+    for (const id of ['basic-v0-9', 'basic-v0-8', 'basic-v0-7']) {
       expect(getExampleFromSearch(`?example=${id}`)).toBe(migrations?.entries.find((entry) => entry.id === id));
     }
   });
@@ -130,14 +131,13 @@ describe('bundled examples', () => {
     expect(example?.label).toBe('Output Schema');
     const doc: McpDescDocument = parse(example!.content);
     expect(new McpDescValidator().validateDocument(doc)).toMatchObject({
-      valid: true, errors: [],
+      valid: true, errors: [], selector: '0.9.1',
     });
     expect(doc.protocolVersions).toEqual(['2025-11-25', '2026-07-28']);
     expect(doc.tools).toHaveLength(2);
 
     for (const protocolVersion of doc.protocolVersions) {
       const projection = projectEffectiveProtocolView(doc, {
-        specification: MCPDESC_SPECIFICATION,
         protocolVersion,
       });
       if (!projection.ok) throw new Error('Expected output-schema projection to succeed');
