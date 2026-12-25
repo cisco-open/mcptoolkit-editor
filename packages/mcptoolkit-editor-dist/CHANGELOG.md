@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pa
 
 ## Unreleased
 
+## [3.1.0-rc.2] — 2026-12-25
+
+### Changed
+
+- Ship the editor with corrected validation rule documentation links for draft and released formats.
+
 ## [3.1.0-rc.1] — 2026-12-16
 
 ### Changed

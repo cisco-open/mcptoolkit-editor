@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- toc -->
 
 - [Unreleased](#unreleased)
+- [[3.1.0-rc.2] — 2026-12-25](#310-rc2--2026-12-25)
 - [[3.1.0-rc.1] — 2026-12-16](#310-rc1--2026-12-16)
 - [[3.0.2] — 2026-11-25](#302--2026-11-25)
 - [[3.0.1] — 2026-11-18](#301--2026-11-18)
@@ -37,6 +38,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- tocstop -->
 
 ## Unreleased
+
+## [3.1.0-rc.2] — 2026-12-25
+
+### Changed
+
+- Route prerelease rule links for the in-progress format to draft documentation; prereleases of released formats link to their matching versioned documentation.
 
 ## [3.1.0-rc.1] — 2026-12-16
 

@@ -5,7 +5,7 @@
 import { Fragment, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, ExternalLink, Minus, Plus } from 'lucide-react';
 import type { McpDescriptionRuleResultStatus } from '@mcpdesc/validator/browser';
-import { MCPDESC_DRAFT_SPECIFICATION } from '../core/validator';
+import { MCPDESC_DRAFT_FORMAT_VERSION } from '../core/validator';
 import { useDoc } from '../hooks/useDoc';
 import editorPackage from '../../package.json';
 import ruleMetadata from '../core/rule-titles.generated.json';
@@ -49,9 +49,13 @@ function SortHeader({ column, sort, onSort }: {
 }
 
 function ruleDocumentationUrl(selector: string | null | undefined, rule: string): string | undefined {
-  if (selector !== ruleMetadata.selector && selector !== MCPDESC_DRAFT_SPECIFICATION) return undefined;
+  const versionMatch = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)|\.([A-Za-z][0-9A-Za-z.-]*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(selector ?? '');
+  if (!versionMatch) return undefined;
   const match = /^([a-z][a-z0-9-]*)\.([a-z0-9.-]+)$/.exec(rule);
-  return match ? `https://mcpdesc.org/docs/rules/${selector}/${match[1]}/${match[2].replace(/\./g, '-')}/` : undefined;
+  const selectorVersion = `${versionMatch[1]}.${versionMatch[2]}.${versionMatch[3]}`;
+  const isPrerelease = Boolean(versionMatch[4] || versionMatch[5]);
+  const documentationVersion = isPrerelease && selectorVersion === MCPDESC_DRAFT_FORMAT_VERSION ? 'draft' : selectorVersion;
+  return match ? `https://mcpdesc.org/docs/rules/${documentationVersion}/${match[1]}/${match[2].replace(/\./g, '-')}/` : undefined;
 }
 
 export default function ValidationPanel() {
