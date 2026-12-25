@@ -92,7 +92,7 @@ describe('document startup', () => {
     });
     localStorage.setItem('mcptoolkit-editor-content', source);
     render(<DocProvider><DraftProjection /><CurrentText /></DocProvider>);
-    expect(screen.getByTestId('selector').textContent).toBe('0.9.1-rc.2');
+    expect(screen.getByTestId('selector').textContent).toBe('0.9.1');
     fireEvent.click(screen.getByRole('button', { name: 'Older protocol' }));
     expect(JSON.parse(screen.getByTestId('resolved').textContent!).tools[0].inputSchema).toEqual({ type: 'object' });
     fireEvent.click(screen.getByRole('button', { name: 'Newer protocol' }));

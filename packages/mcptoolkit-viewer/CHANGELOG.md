@@ -26,6 +26,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## Unreleased
 
+### Changed
+
+- Validate and render MCP Description 0.9.1 with the final core and validator libraries.
+
 ## [3.2.0-rc.1] — 2026-12-21
 
 ### Added

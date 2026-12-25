@@ -149,10 +149,10 @@ describe('0.9.0 validation', () => {
   });
 });
 
-describe('0.9.1 release candidate validation', () => {
-  it('selects the release candidate for schema-less documents and permits empty primitive lists', () => {
+describe('0.9.1 validation', () => {
+  it('selects the stable specification for schema-less documents and permits empty primitive lists', () => {
     const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', tools: [], resources: [], prompts: [] });
-    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1-rc.2' });
+    expect(result).toMatchObject({ valid: true, errors: [], selector: '0.9.1' });
   });
 
   it('accepts empty selected primitive attributes without changing stable rules', () => {
@@ -163,16 +163,23 @@ describe('0.9.1 release candidate validation', () => {
     expect(stable.valid).toBe(false);
   });
 
-  it('accepts a pinned release candidate schema and empty prompt and info icons', () => {
+  it('accepts the stable schema and empty prompt and info icons', () => {
     const draft = {
-      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json',
+      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1.json',
       prompts: [{ name: 'empty', arguments: [], completionExamples: {} }],
     };
-    expect(new McpDescValidator().validateDocument(draft).valid).toBe(true);
+    expect(new McpDescValidator().validateDocument(draft)).toMatchObject({ valid: true, selector: '0.9.1' });
     expect(new McpDescValidator().validateDocument({ ...draft, info: { ...draft.info, icons: [] } }).valid).toBe(true);
   });
 
-  it('rejects a conflicting schema instead of ignoring it when selecting the release candidate', () => {
+  it('continues to honor explicitly pinned release candidate schemas', () => {
+    const result = new McpDescValidator().validateDocument({
+      ...document, mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json',
+    });
+    expect(result).toMatchObject({ valid: true, selector: '0.9.1-rc.2' });
+  });
+
+  it('rejects a conflicting schema instead of ignoring it', () => {
     const result = new McpDescValidator().validateDocument({ ...document, mcpdesc: '0.9.1', $schema: MCPDESC_SCHEMA_URI });
     expect(result.errors).toContainEqual(expect.objectContaining({ path: '/$schema', keyword: 'contradictory-format-version' }));
   });

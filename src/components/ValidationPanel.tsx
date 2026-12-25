@@ -5,17 +5,21 @@
 import { Fragment, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight, ExternalLink, Minus, Plus } from 'lucide-react';
 import type { McpDescriptionRuleResultStatus } from '@mcpdesc/validator/browser';
-import { MCPDESC_DRAFT_FORMAT_VERSION } from '../core/validator';
+import { MCPDESC_0_9_1_FORMAT_VERSION, MCPDESC_FORMAT_VERSION } from '../core/validator';
 import { useDoc } from '../hooks/useDoc';
 import editorPackage from '../../package.json';
 import ruleMetadata from '../core/rule-titles.generated.json';
+import ruleMetadata091 from '../core/rule-titles-0.9.1.generated.json';
 import { diagnosticMessage } from '../core/diagnosticMessage';
 import { validationRows } from './validationRows';
 
 const DEFAULT_FONT_SIZE = 12;
 const MIN_FONT_SIZE = 10;
 const MAX_FONT_SIZE = 22;
-const titles: Readonly<Record<string, string>> = ruleMetadata.titles;
+const titlesBySelector: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  [ruleMetadata.selector]: ruleMetadata.titles,
+  [ruleMetadata091.selector]: ruleMetadata091.titles,
+};
 
 const statuses: { value: McpDescriptionRuleResultStatus; label: string }[] = [
   { value: 'failed', label: 'Failed' },
@@ -54,7 +58,8 @@ function ruleDocumentationUrl(selector: string | null | undefined, rule: string)
   const match = /^([a-z][a-z0-9-]*)\.([a-z0-9.-]+)$/.exec(rule);
   const selectorVersion = `${versionMatch[1]}.${versionMatch[2]}.${versionMatch[3]}`;
   const isPrerelease = Boolean(versionMatch[4] || versionMatch[5]);
-  const documentationVersion = isPrerelease && selectorVersion === MCPDESC_DRAFT_FORMAT_VERSION ? 'draft' : selectorVersion;
+  const documentationVersion = isPrerelease && ![MCPDESC_FORMAT_VERSION, MCPDESC_0_9_1_FORMAT_VERSION].includes(selectorVersion)
+    ? 'draft' : selectorVersion;
   return match ? `https://mcpdesc.org/docs/rules/${documentationVersion}/${match[1]}/${match[2].replace(/\./g, '-')}/` : undefined;
 }
 
@@ -71,7 +76,7 @@ export default function ValidationPanel() {
   const { validation } = state;
   const hasContent = state.text.trim().length > 0;
   const rows = validationRows(validation, state.doc);
-  const ruleTitle = (rule: string) => validation.selector === ruleMetadata.selector ? titles[rule] ?? '' : '';
+  const ruleTitle = (rule: string) => titlesBySelector[validation.selector ?? '']?.[rule] ?? '';
   const compare = (left: string, right: string, order: SortState) => {
     const compared = left.localeCompare(right);
     return order.direction === 'ascending' ? compared : -compared;

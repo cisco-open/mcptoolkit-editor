@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- toc -->
 
 - [Unreleased](#unreleased)
+- [[3.1.0] — 2026-12-25](#310--2026-12-25)
 - [[3.1.0-rc.2] — 2026-12-25](#310-rc2--2026-12-25)
 - [[3.1.0-rc.1] — 2026-12-16](#310-rc1--2026-12-16)
 - [[3.0.2] — 2026-11-25](#302--2026-11-25)
@@ -38,6 +39,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- tocstop -->
 
 ## Unreleased
+
+## [3.1.0] — 2026-12-25
+
+### Added
+
+- Stable MCP Description 0.9.1 validation, preview, native export, and completion, including explicitly empty primitive lists.
+
+### Changed
+
+- Upgrade to stable MCP Description core 0.14.0 and validator 0.15.0. Documents explicitly pinned to the deprecated 0.9.1-rc.2 schema retain that snapshot.
+- Show 0.9.1 rule titles from the final catalog and link rule results to the final versioned documentation. New documents and 0.8 migration continue to use 0.9.0.
 
 ## [3.1.0-rc.2] — 2026-12-25
 

@@ -10,6 +10,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pa
 
 ## Unreleased
 
+## [3.1.0] — 2026-12-25
+
+### Changed
+
+- Ship stable MCP Description 0.9.1 validation, completion, preview, and native export with the final core and validator libraries.
+
 ## [3.1.0-rc.2] — 2026-12-25
 
 ### Changed

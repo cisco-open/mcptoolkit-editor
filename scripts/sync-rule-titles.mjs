@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { defaultSpecifications } from '@mcpdesc/validator';
 
-// Follow the validator's maintained stable 0.9.0 default.
-const selector = defaultSpecifications['0.9.0'].selector;
+const version = process.argv[2] ?? '0.9.0';
+if (!['0.9.0', '0.9.1'].includes(version)) throw new Error(`Unsupported format version ${version}`);
+const selector = defaultSpecifications[version].selector;
 const manifestUrl = `https://mcpdesc.org/validation/catalogs/${selector}/manifest.json`;
 async function fetchBytes(url) {
   const response = await fetch(url);
@@ -26,6 +27,7 @@ const titles = Object.fromEntries(catalog.rules.map((rule) => {
   return [rule.id, rule.title];
 }));
 if (Object.keys(titles).length !== manifest.ruleCount) throw new Error('Rule catalog count mismatch');
-await writeFile(new URL('../src/core/rule-titles.generated.json', import.meta.url), `${JSON.stringify({
+const output = version === '0.9.0' ? 'rule-titles.generated.json' : 'rule-titles-0.9.1.generated.json';
+await writeFile(new URL(`../src/core/${output}`, import.meta.url), `${JSON.stringify({
   selector, manifestUrl, catalogSha256: manifest.catalog.sha256, titles,
 }, null, 2)}\n`);
