@@ -7,6 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- toc -->
 
 - [Unreleased](#unreleased)
+- [[3.2.0] — 2026-12-26](#320--2026-12-26)
 - [[3.2.0-rc.1] — 2026-12-21](#320-rc1--2026-12-21)
 - [[3.1.0] — 2026-11-25](#310--2026-11-25)
 - [[3.0.1] — 2026-11-18](#301--2026-11-18)
@@ -26,9 +27,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## Unreleased
 
+## [3.2.0] — 2026-12-26
+
+### Added
+
+- Stable MCP Description 0.9.1 validation and rendering, including explicitly empty primitive lists.
+
 ### Changed
 
-- Validate and render MCP Description 0.9.1 with the final core and validator libraries.
+- Use the final core and validator libraries; documents pinned to the deprecated 0.9.1-rc.2 schema retain that snapshot.
 
 ## [3.2.0-rc.1] — 2026-12-21
 
