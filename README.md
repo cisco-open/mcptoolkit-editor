@@ -3,7 +3,7 @@
 A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) documents.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Status: release](https://img.shields.io/badge/status-3.1.0-brightgreen.svg)](CHANGELOG.md)
+[![Status: release](https://img.shields.io/badge/status-3.1.1-brightgreen.svg)](CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![mcpdesc: 0.9](https://img.shields.io/badge/mcpdesc-0.9.0%20%7C%200.9.1-brightgreen.svg)](https://mcpdesc.org)
 
@@ -24,7 +24,7 @@ A web-based editor for [MCP Description](#the-mcp-description-mcpdesc-format) do
 
 - **Monaco Editor** — JSON Schema-driven autocomplete, inline squiggles, folding, and syntax highlighting for JSON and YAML
 - **Real-time validation** — CSP-safe structural and semantic validation using stable `0.9.0` or `0.9.1`, with per-rule results and plain-language diagnostics
-- **Reviewed 0.8 migration** — 0.8 documents open a migration review with source problems, explicit blocker fixes, and a JSON Patch report; the final schema identity is always emitted
+- **Reviewed migrations** — review 0.8 → 0.9.0 and optional 0.9.0 → 0.9.1 migrations, including blockers and a JSON Patch report
 - **Native MCP projection** — inspect and export tools, resources, resource templates, or prompts for one protocol revision
 - **Cards preview** — collapsible server, transport, security, capability, and named example views, including protocol-scoped Effective Protocol Views
 - **Click-to-navigate** — click any type bubble in the preview to jump to its source in the editor
@@ -163,7 +163,7 @@ does not establish that the server exposes no primitives of that kind.
 Rule links target the published versioned documentation; rule titles are shown
 for the stable 0.9.0 and 0.9.1 catalogs. When changing a document's
 format, remove or update any conflicting `$schema` identity.
-No automatic 0.9.0-to-0.9.1 migration is performed.
+Migration never changes the source without approval.
 
 The installed validator selects stable `0.9.0` by default. A recognized `$schema`
 for a supported 0.9.0 selector selects that snapshot; a recognized but
@@ -173,7 +173,7 @@ authored declaration. Findings include source-aware paths, structured details,
 rule identity, and related component locations. **Validator details** expands
 the raw message and structured detail.
 
-### Migrate from 0.8
+### Migrate documents
 
 Opening, pasting, or importing a 0.8 document shows **Unsupported version** in
 the preview and opens the migration review. The review lists 0.8 problems that
@@ -192,9 +192,18 @@ $schema: https://mcpdesc.org/schema/mcp-description/0.9.0.json
 mcpdesc: 0.9.0
 ```
 
-The bundled feature and **Official Servers** examples are 0.9.0. The
-**Migrations** examples include 0.8 documents
-to try the migration and a 0.7 document to demonstrate the older-version guidance.
+For a 0.9.0 document, including the result of a 0.8 migration, the editor
+offers a separate optional migration to 0.9.1. Cancel preserves the document;
+**Migrate to 0.9.1** below the preview reopens the review. The conversion
+preserves list presence and rewrites an existing `$schema` to the stable 0.9.1
+identity. In 0.9.1 a present primitive list asserts completeness for the described
+surface and applicable protocol versions; omitted lists remain unknown. Review
+the intended context and list assertions before applying. Source or target
+validation errors block migration.
+
+The bundled feature and **Official Servers** examples are 0.9.1. The
+**Migrations** examples include 0.9.0 and 0.8 documents to try the migrations
+and a 0.7 document to demonstrate the older-version guidance.
 
 Documents declaring 0.7 or earlier are not migrated; the preview points to
 editor v2.2.2, which migrates them to 0.8.

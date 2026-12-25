@@ -70,6 +70,13 @@ export function legacySourceFindings(data: unknown): ValidationIssue[] {
     .map(toIssue);
 }
 
+/** Source errors reported by the stable 0.9.0 conversion profile. */
+export function v09SourceFindings(data: unknown): ValidationIssue[] {
+  return validateMcpDescription(data, { selector: MCPDESC_SPECIFICATION }).diagnostics
+    .filter(({ severity }) => severity === 'error')
+    .map(toIssue);
+}
+
 /** Browser-safe adapter for stable 0.9.0 and 0.9.1. */
 export class McpDescValidator {
   validateDocument(data: unknown): ValidationResult {

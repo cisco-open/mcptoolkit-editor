@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- toc -->
 
 - [Unreleased](#unreleased)
+- [[3.1.1] — 2026-12-25](#311--2026-12-25)
 - [[3.1.0] — 2026-12-25](#310--2026-12-25)
 - [[3.1.0-rc.2] — 2026-12-25](#310-rc2--2026-12-25)
 - [[3.1.0-rc.1] — 2026-12-16](#310-rc1--2026-12-16)
@@ -39,6 +40,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 <!-- tocstop -->
 
 ## Unreleased
+
+## [3.1.1] — 2026-12-25
+
+### Added
+
+- Updates examples to 0.9.1
+- Offer an optional, separately reviewed migration from 0.9.0 to 0.9.1, including after a 0.8 migration.
 
 ## [3.1.0] — 2026-12-25
 

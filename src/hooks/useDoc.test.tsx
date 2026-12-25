@@ -342,7 +342,75 @@ transports:
     expect(migrated).toMatchObject({ mcpdesc: '0.9.0', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.0.json' });
     expect(screen.queryByText('Unsupported version')).toBeNull();
     expect(screen.getByText('Migrated from 0.8.0 to 0.9.0 successfully')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Migrate to MCP Description 0.9.1' })).toBeTruthy();
+    expect(screen.getByTestId('current-text').textContent).toContain('mcpdesc: 0.9.0');
+    fireEvent.click(screen.getByRole('button', { name: 'Apply migration' }));
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(parse(screen.getByTestId('current-text').textContent!)).toMatchObject({
+      mcpdesc: '0.9.1', $schema: 'https://mcpdesc.org/schema/mcp-description/0.9.1.json',
+    });
+    expect(screen.getByText('Migrated from 0.9.0 to 0.9.1 successfully')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it.each(['yaml', 'json'] as const)('offers optional 0.9.1 migration for %s and permits reopening after edits', async (format) => {
+    vi.useFakeTimers();
+    const document = {
+      mcpdesc: '0.9.0', info: { name: 'inspect', version: '1' }, protocolVersions: ['2025-11-25'],
+      tools: [{ name: 'inspect', inputSchema: { type: 'object' } }],
+    };
+    const source = format === 'yaml'
+      ? 'mcpdesc: 0.9.0\ninfo:\n  name: inspect\n  version: "1"\nprotocolVersions: [2025-11-25]\ntools:\n  - name: inspect\n    inputSchema:\n      type: object\n'
+      : JSON.stringify(document);
+    localStorage.setItem('mcptoolkit-editor-content', source);
+    function EditSource() {
+      const { setText } = useDoc();
+      return <button onClick={() => setText(`${source}\n`)}>Edit source</button>;
+    }
+    render(<DocProvider><ConversionDialog /><MigrationStatus /><CurrentText /><EditSource /></DocProvider>);
+    expect(screen.getByRole('dialog', { name: 'Migrate to MCP Description 0.9.1' })).toBeTruthy();
+    expect(screen.getByText(/present primitive list asserts completeness/)).toBeTruthy();
+    expect(screen.getByTestId('current-text').textContent).toBe(source);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit source' }));
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Migrate to 0.9.1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply migration' }));
+    await act(async () => vi.advanceTimersByTime(300));
+    const text = screen.getByTestId('current-text').textContent!;
+    const converted = format === 'yaml' ? parse(text) : JSON.parse(text);
+    expect(converted).toEqual({ ...document, mcpdesc: '0.9.1' });
+    expect(screen.getByText('Migrated from 0.9.0 to 0.9.1 successfully')).toBeTruthy();
+  });
+
+  it('explains invalid 0.9.0 source findings and blocks migration', () => {
+    const source = JSON.stringify({
+      mcpdesc: '0.9.0', info: { name: 'inspect', version: '1' }, protocolVersions: ['2025-11-25'], tools: [],
+    });
+    localStorage.setItem('mcptoolkit-editor-content', source);
+    render(<DocProvider><ConversionDialog /><CurrentText /></DocProvider>);
+    expect(screen.getByRole('heading', { name: /0\.9\.0 problems? before migrating$/ })).toBeTruthy();
+    expect(screen.getByText('The source document is not valid under MCP Description 0.9.0 rules.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Apply migration' })).toHaveProperty('disabled', true);
+    expect(screen.getByTestId('current-text').textContent).toBe(source);
+  });
+
+  it('offers migration again when the same 0.9.0 source is reimported', async () => {
+    vi.useFakeTimers();
+    const source = JSON.stringify({
+      mcpdesc: '0.9.0', info: { name: 'inspect', version: '1' }, protocolVersions: ['2025-11-25'],
+    });
+    localStorage.setItem('mcptoolkit-editor-content', source);
+    function ImportAgain() {
+      const { importText } = useDoc();
+      return <button onClick={() => importText(source)}>Import again</button>;
+    }
+    render(<DocProvider><ImportAgain /><ConversionDialog /></DocProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import again' }));
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(screen.getByRole('dialog', { name: 'Migrate to MCP Description 0.9.1' })).toBeTruthy();
   });
 
   it('prompts again when a 0.8.0 document is imported', async () => {
